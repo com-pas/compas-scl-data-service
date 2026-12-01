@@ -124,14 +124,14 @@ class CompasPluginsResourceServiceTest {
     void findLatestByType_WhenEntitiesExist_ThenReturnsLatestPerName() {
         var query = mockTypedQuery(PluginsCustomResource.class);
         var older = createResource();
-        older.name = "config";
-        older.version = "1.2.3";
+        older.setName("config");
+        older.setVersion("1.2.3");
         var newer = createResource();
-        newer.name = "config";
-        newer.version = "1.10.0";
+        newer.setName("config");
+        newer.setVersion("1.10.0");
         var another = createResource();
-        another.name = "another";
-        another.version = "2.0.0";
+        another.setName("another");
+        another.setVersion("2.0.0");
         when(query.getResultList()).thenReturn(List.of(older, newer, another));
 
         var result = service.findLatestByType("xml");
@@ -156,11 +156,11 @@ class CompasPluginsResourceServiceTest {
     void findLatestByTypeAndName_WhenEntitiesExist_ThenReturnsHighestVersion() {
         var query = mockTypedQuery(PluginsCustomResource.class);
         var older = createResource();
-        older.name = "config";
-        older.version = "1.2.3";
+        older.setName("config");
+        older.setVersion("1.2.3");
         var newer = createResource();
-        newer.name = "config";
-        newer.version = "1.10.0";
+        newer.setName("config");
+        newer.setVersion("1.10.0");
         when(query.getResultList()).thenReturn(List.of(older, newer));
 
         var result = service.findLatestByTypeAndName("xml", "config");
@@ -246,14 +246,14 @@ class CompasPluginsResourceServiceTest {
                 "1.0.0", "desc", "2.0.0", null));
 
         verify(entityManager).persist(any(PluginsCustomResource.class));
-        assertEquals("xml", result.type);
-        assertEquals("name", result.name);
-        assertEquals("application/xml", result.contentType);
-        assertEquals("<root/>", result.content);
-        assertEquals("2.0.0", result.version);
-        assertEquals("1.0.0", result.dataCompatibilityVersion);
-        assertEquals("desc", result.description);
-        assertEquals("default", result.tenant);
+        assertEquals("xml", result.getType());
+        assertEquals("name", result.getName());
+        assertEquals("application/xml", result.getContentType());
+        assertEquals("<root/>", result.getContent());
+        assertEquals("2.0.0", result.getVersion());
+        assertEquals("1.0.0", result.getDataCompatibilityVersion());
+        assertEquals("desc", result.getDescription());
+        assertEquals("default", result.getTenant());
     }
 
     @Test
@@ -274,13 +274,13 @@ class CompasPluginsResourceServiceTest {
 
         var existingQuery = mockTypedQuery(PluginsCustomResource.class);
         var existing = createResource();
-        existing.version = "1.2.3";
+        existing.setVersion("1.2.3");
         when(existingQuery.getResultList()).thenReturn(List.of(existing));
 
         var result = service.upload(new UploadCustomPluginsResourceData("xml", "name", "application/json", "{}",
                 "1.0.0", "desc", null, nextVersionType));
 
-        assertEquals(expectedVersion, result.version);
+        assertEquals(expectedVersion, result.getVersion());
     }
 
     @Test
@@ -294,7 +294,7 @@ class CompasPluginsResourceServiceTest {
         var result = service.upload(new UploadCustomPluginsResourceData("xml", "name", "application/json", "{}",
                 "1.0.0", "desc", null, "MAJOR"));
 
-        assertEquals("1.0.0", result.version);
+        assertEquals("1.0.0", result.getVersion());
     }
 
     @Test
@@ -360,14 +360,14 @@ class CompasPluginsResourceServiceTest {
 
     private PluginsCustomResource createResource() {
         var resource = new PluginsCustomResource();
-        resource.id = UUID.randomUUID();
-        resource.type = "xml";
-        resource.tenant = "default";
-        resource.name = "test-resource";
-        resource.contentType = "application/xml";
-        resource.content = "<root/>";
-        resource.version = "1.0.0";
-        resource.dataCompatibilityVersion = "1.0.0";
+        resource.setId(UUID.randomUUID());
+        resource.setType("xml");
+        resource.setTenant("default");
+        resource.setName("test-resource");
+        resource.setContentType("application/xml");
+        resource.setContent("<root/>");
+        resource.setVersion("1.0.0");
+        resource.setDataCompatibilityVersion("1.0.0");
         return resource;
     }
 }

@@ -11,8 +11,8 @@ class ResourceTagTest {
 
     private ResourceTag buildTag(String key, String value) {
         var tag = new ResourceTag();
-        tag.key = key;
-        tag.value = value;
+        tag.setKey(key);
+        tag.setValue(value);
         return tag;
     }
 
@@ -67,9 +67,9 @@ class ResourceTagTest {
     @Test
     void equals_WhenKeyNullValueDiffers_ThenReturnsFalse() {
         var a = new ResourceTag();
-        a.value = "prod";
+        a.setValue("prod");
         var b = new ResourceTag();
-        b.value = "dev";
+        b.setValue("dev");
         assertNotEquals(a, b);
     }
 

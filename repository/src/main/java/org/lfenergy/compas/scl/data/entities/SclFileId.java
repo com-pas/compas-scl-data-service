@@ -14,22 +14,54 @@ import java.util.UUID;
 public class SclFileId implements Serializable {
 
     @Column(name = "id", nullable = false)
-    public UUID id;
+    private UUID id;
 
     @Column(name = "major_version", nullable = false)
-    public short majorVersion;
+    private short majorVersion;
 
     @Column(name = "minor_version", nullable = false)
-    public short minorVersion;
+    private short minorVersion;
 
     @Column(name = "patch_version", nullable = false)
-    public short patchVersion;
+    private short patchVersion;
 
     /**
      * Returns the version as a "major.minor.patch" string.
      */
     public String version() {
         return majorVersion + "." + minorVersion + "." + patchVersion;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public short getMajorVersion() {
+        return majorVersion;
+    }
+
+    public void setMajorVersion(short majorVersion) {
+        this.majorVersion = majorVersion;
+    }
+
+    public short getMinorVersion() {
+        return minorVersion;
+    }
+
+    public void setMinorVersion(short minorVersion) {
+        this.minorVersion = minorVersion;
+    }
+
+    public short getPatchVersion() {
+        return patchVersion;
+    }
+
+    public void setPatchVersion(short patchVersion) {
+        this.patchVersion = patchVersion;
     }
 
     @Override

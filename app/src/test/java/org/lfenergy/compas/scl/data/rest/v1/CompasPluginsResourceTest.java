@@ -56,19 +56,19 @@ class CompasPluginsResourceTest {
     @Test
     void getDataById_WhenUploadedAtIsNull_ThenResponseUploadedAtIsNull() {
         var entity = new PluginsCustomResource();
-        entity.id = UUID.randomUUID();
-        entity.type = "xml";
-        entity.tenant = "default";
-        entity.name = "test";
-        entity.contentType = "application/xml";
-        entity.content = "<root/>";
-        entity.version = "1.0.0";
-        entity.dataCompatibilityVersion = "1.0.0";
-        entity.uploadedAt = null;
+        entity.setId(UUID.randomUUID());
+        entity.setType("xml");
+        entity.setTenant("default");
+        entity.setName("test");
+        entity.setContentType("application/xml");
+        entity.setContent("<root/>");
+        entity.setVersion("1.0.0");
+        entity.setDataCompatibilityVersion("1.0.0");
+        entity.setUploadedAt(null);
 
-        when(service.findById(eq(entity.id))).thenReturn(entity);
+        when(service.findById(eq(entity.getId()))).thenReturn(entity);
 
-        var response = resource.getDataById(entity.id);
+        var response = resource.getDataById(entity.getId());
 
         assertNull(response.getUploadedAt());
     }
@@ -76,19 +76,19 @@ class CompasPluginsResourceTest {
     @Test
     void getLatestDataByType_WhenUploadedAtIsNull_ThenResponseUploadedAtIsNull() {
         var entity = new PluginsCustomResource();
-        entity.id = UUID.randomUUID();
-        entity.type = "xml";
-        entity.tenant = "default";
-        entity.name = "test";
-        entity.contentType = "application/xml";
-        entity.content = "<root/>";
-        entity.version = "1.0.0";
-        entity.dataCompatibilityVersion = "1.0.0";
-        entity.uploadedAt = null;
+        entity.setId(UUID.randomUUID());
+        entity.setType("xml");
+        entity.setTenant("default");
+        entity.setName("test");
+        entity.setContentType("application/xml");
+        entity.setContent("<root/>");
+        entity.setVersion("1.0.0");
+        entity.setDataCompatibilityVersion("1.0.0");
+        entity.setUploadedAt(null);
 
-        when(service.findLatestByType(eq(entity.type))).thenReturn(List.of(entity));
+        when(service.findLatestByType(eq(entity.getType()))).thenReturn(List.of(entity));
 
-        var response = resource.getLatestDataByType(entity.type);
+        var response = resource.getLatestDataByType(entity.getType());
 
         assertEquals(1, response.size());
         assertNull(response.get(0).getUploadedAt());
@@ -104,19 +104,19 @@ class CompasPluginsResourceTest {
     @Test
     void getLatestDataByTypeAndName_WhenUploadedAtIsNull_ThenResponseUploadedAtIsNull() {
         var entity = new PluginsCustomResource();
-        entity.id = UUID.randomUUID();
-        entity.type = "xml";
-        entity.tenant = "default";
-        entity.name = "test";
-        entity.contentType = "application/xml";
-        entity.content = "<root/>";
-        entity.version = "1.0.0";
-        entity.dataCompatibilityVersion = "1.0.0";
-        entity.uploadedAt = null;
+        entity.setId(UUID.randomUUID());
+        entity.setType("xml");
+        entity.setTenant("default");
+        entity.setName("test");
+        entity.setContentType("application/xml");
+        entity.setContent("<root/>");
+        entity.setVersion("1.0.0");
+        entity.setDataCompatibilityVersion("1.0.0");
+        entity.setUploadedAt(null);
 
-        when(service.findLatestByTypeAndName(eq(entity.type), eq(entity.name))).thenReturn(entity);
+        when(service.findLatestByTypeAndName(eq(entity.getType()), eq(entity.getName()))).thenReturn(entity);
 
-        var response = resource.getLatestDataByTypeAndName(entity.type, entity.name);
+        var response = resource.getLatestDataByTypeAndName(entity.getType(), entity.getName());
 
         assertNull(response.getUploadedAt());
     }

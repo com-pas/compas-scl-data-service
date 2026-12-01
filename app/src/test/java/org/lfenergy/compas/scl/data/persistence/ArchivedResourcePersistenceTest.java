@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lfenergy.compas.scl.data.persistence;
 
+import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.lfenergy.compas.scl.data.entities.ArchivedResource;
 import org.lfenergy.compas.scl.data.entities.ResourceTag;
@@ -28,7 +28,7 @@ class ArchivedResourcePersistenceTest {
     EntityManager entityManager;
 
     @Test
-    @Transactional
+    @TestTransaction
     void persistAndLoadArchivedResource_WithTags_UsesArchivedResourceTables() {
         entityManager.createNativeQuery("DELETE FROM archived_resource_tag").executeUpdate();
         entityManager.createNativeQuery("DELETE FROM archived_resource").executeUpdate();
@@ -36,20 +36,20 @@ class ArchivedResourcePersistenceTest {
         UUID resourceId = UUID.randomUUID();
 
         ArchivedResource entity = new ArchivedResource();
-        entity.resourceId = resourceId;
-        entity.name = "archive.pdf";
-        entity.version = "1.0.0";
-        entity.author = "alice";
-        entity.type = "SCD";
-        entity.contentType = "application/pdf";
-        entity.modifiedAt = OffsetDateTime.now().minusDays(1);
-        entity.archivedAt = OffsetDateTime.now();
-        entity.archivingComment = "retention copy";
+        entity.setResourceId(resourceId);
+        entity.setName("archive.pdf");
+        entity.setVersion("1.0.0");
+        entity.setAuthor("alice");
+        entity.setType("SCD");
+        entity.setContentType("application/pdf");
+        entity.setModifiedAt(OffsetDateTime.now().minusDays(1));
+        entity.setArchivedAt(OffsetDateTime.now());
+        entity.setArchivingComment("retention copy");
 
         ResourceTag tag = new ResourceTag();
-        tag.key = "documentType";
-        tag.value = "manual";
-        entity.fields.add(tag);
+        tag.setKey("documentType");
+        tag.setValue("manual");
+        entity.getFields().add(tag);
 
         archivedResourceRepository.persist(entity);
         entityManager.flush();
@@ -59,11 +59,11 @@ class ArchivedResourcePersistenceTest {
 
         assertEquals(1, results.size());
         ArchivedResource persisted = results.get(0);
-        assertNotNull(persisted.id);
-        assertEquals("archive.pdf", persisted.name);
-        assertEquals("retention copy", persisted.archivingComment);
-        assertEquals(1, persisted.fields.size());
-        assertEquals("documentType", persisted.fields.get(0).key);
-        assertEquals("manual", persisted.fields.get(0).value);
+        assertNotNull(persisted.getId());
+        assertEquals("archive.pdf", persisted.getName());
+        assertEquals("retention copy", persisted.getArchivingComment());
+        assertEquals(1, persisted.getFields().size());
+        assertEquals("documentType", persisted.getFields().get(0).getKey());
+        assertEquals("manual", persisted.getFields().get(0).getValue());
     }
 }

@@ -32,9 +32,9 @@ public class SclFileGroupServiceTest {
     @Test
     void listAll_WhenCalled_ThenReturn() {
         var group1 = new SclFileGroup();
-        group1.name = "ABC";
+        group1.setName("ABC");
         var group2 = new SclFileGroup();
-        group2.name = "XYZ";
+        group2.setName("XYZ");
 
         doReturn(List.of(group1, group2)).when(sclFileGroupRepository).listAll();
 

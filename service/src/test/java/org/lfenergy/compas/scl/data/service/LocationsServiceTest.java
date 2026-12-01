@@ -51,11 +51,11 @@ class LocationsServiceTest {
 
     private Location buildEntity(UUID id, String key, String name, String description, int assignedResources) {
         var entity = new Location();
-        entity.id = id;
-        entity.key = key;
-        entity.name = name;
-        entity.description = description;
-        entity.assignedResources = assignedResources;
+        entity.setId(id);
+        entity.setKey(key);
+        entity.setName(name);
+        entity.setDescription(description);
+        entity.setAssignedResources(assignedResources);
         return entity;
     }
 
@@ -74,14 +74,9 @@ class LocationsServiceTest {
         var generatedId = UUID.randomUUID();
         // Simulate @GeneratedValue: set entity.id when persist() is called.
         // entityCaptor.capture() resolves persist(Location) unambiguously at compile time;
-        // reflection sets the id to avoid referencing Location.id as a field literal.
         doAnswer(invocation -> {
-            try {
-                Object entity = invocation.getArgument(0);
-                entity.getClass().getDeclaredField("id").set(entity, generatedId);
-            } catch (ReflectiveOperationException e) {
-                throw new RuntimeException(e);
-            }
+            Location entity = invocation.getArgument(0);
+            entity.setId(generatedId);
             return null;
         }).when(locationRepository).persist(entityCaptor.capture());
 

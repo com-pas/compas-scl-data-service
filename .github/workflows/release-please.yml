@@ -92,7 +92,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ./app
-          file: ./app/src/main/docker/Dockerfile-postgresql.native
+          file: ./app/src/main/docker/Dockerfile.native
           platforms: linux/${{ matrix.arch }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
 
@@ -116,7 +116,7 @@ jobs:
       id-token: write
     env:
       IMAGE: lfenergy/compas-scl-data-service
-      TAG: ${{ needs.release_please.outputs.version }}-postgresql
+      TAG: ${{ needs.release_please.outputs.version }}
     steps:
       - name: Download image digests
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -144,10 +144,10 @@ jobs:
           ARM64_DIGEST=$(cat linux-arm64.digest)
 
           docker buildx imagetools create \
-            -t "$IMAGE:$TAG" -t "$IMAGE:latest-postgresql" \
+            -t "$IMAGE:$TAG" -t "$IMAGE:latest" \
             "$IMAGE@$AMD64_DIGEST" "$IMAGE@$ARM64_DIGEST"
 
           DIGEST=$(docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{.Manifest.Digest}}')
           cosign sign --recursive --yes "$IMAGE@$DIGEST"
 
-          echo "Published and signed multi-arch manifest as $IMAGE:$TAG and $IMAGE:latest-postgresql"
+          echo "Published and signed multi-arch manifest as $IMAGE:$TAG and $IMAGE:latest"

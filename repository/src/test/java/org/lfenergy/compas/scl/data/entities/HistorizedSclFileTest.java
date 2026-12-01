@@ -15,27 +15,27 @@ class HistorizedSclFileTest {
     private HistorizedSclFile buildEntry(UUID id, SclFile sclFile, String contentType, String filename,
                                          OffsetDateTime changedAt, boolean archived, boolean available) {
         var entry = new HistorizedSclFile();
-        entry.id = id;
-        entry.sclFile = sclFile;
-        entry.contentType = contentType;
-        entry.filename = filename;
-        entry.changedAt = changedAt;
-        entry.archived = archived;
-        entry.available = available;
+        entry.setId(id);
+        entry.setSclFile(sclFile);
+        entry.setContentType(contentType);
+        entry.setFilename(filename);
+        entry.setChangedAt(changedAt);
+        entry.setArchived(archived);
+        entry.setAvailable(available);
         return entry;
     }
 
     private SclFile buildSclFile(UUID id, String version) {
         var fileId = new SclFileId();
-        fileId.id = id;
-        fileId.majorVersion = 1;
-        fileId.minorVersion = 0;
-        fileId.patchVersion = 0;
+        fileId.setId(id);
+        fileId.setMajorVersion((short) 1);
+        fileId.setMinorVersion((short) 0);
+        fileId.setPatchVersion((short) 0);
 
         var sclFile = new SclFile();
-        sclFile.id = fileId;
-        sclFile.name = "test-file";
-        sclFile.type = "SCD";
+        sclFile.setId(fileId);
+        sclFile.setName("test-file");
+        sclFile.setType("SCD");
         return sclFile;
     }
 
@@ -156,15 +156,15 @@ class HistorizedSclFileTest {
     void defaults_WhenNewInstanceCreated_ThenDefaultValuesAreSet() {
         var entry = new HistorizedSclFile();
 
-        assertFalse(entry.archived, "archived should default to false");
-        assertTrue(entry.available, "available should default to true");
-        assertNull(entry.id);
-        assertNull(entry.sclFile);
-        assertNull(entry.contentType);
-        assertNull(entry.filename);
-        assertNull(entry.comment);
-        assertNull(entry.changedAt);
-        assertNull(entry.location);
+        assertFalse(entry.isArchived(), "archived should default to false");
+        assertTrue(entry.isAvailable(), "available should default to true");
+        assertNull(entry.getId());
+        assertNull(entry.getSclFile());
+        assertNull(entry.getContentType());
+        assertNull(entry.getFilename());
+        assertNull(entry.getComment());
+        assertNull(entry.getChangedAt());
+        assertNull(entry.getLocation());
     }
 
     @Test
@@ -174,10 +174,10 @@ class HistorizedSclFileTest {
         var now = OffsetDateTime.now();
 
         var entry1 = buildEntry(id, sclFile, "application/xml", "test.scd", now, false, true);
-        entry1.comment = null;
+        entry1.setComment(null);
 
         var entry2 = buildEntry(id, sclFile, "application/xml", "test.scd", now, false, true);
-        entry2.comment = "some comment";
+        entry2.setComment("some comment");
 
         // comment is not part of equals contract
         assertEquals(entry1, entry2);

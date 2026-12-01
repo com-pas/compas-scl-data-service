@@ -3,7 +3,15 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lfenergy.compas.scl.data.rest;
 
+import io.quarkus.arc.InjectableInstance;
+import io.quarkus.arc.properties.IfBuildProperty;
+import io.quarkus.runtime.Startup;
 import io.quarkus.runtime.annotations.RegisterForReflection;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Any;
+import jakarta.enterprise.inject.Produces;
+import jakarta.persistence.EntityManager;
+import org.hibernate.Session;
 import org.lfenergy.compas.core.commons.ElementConverter;
 import org.lfenergy.compas.scl.data.rest.api.plugins.resources.DataEntry;
 import org.lfenergy.compas.scl.data.rest.api.plugins.resources.DataEntryWithContent;
@@ -11,9 +19,6 @@ import org.lfenergy.compas.scl.data.rest.api.plugins.resources.Error;
 import org.lfenergy.compas.scl.data.rest.api.plugins.resources.PagedDataEntryResponse;
 import org.lfenergy.compas.scl.data.rest.api.plugins.resources.UploadDataResponse;
 import org.lfenergy.compas.scl.data.util.SclDataModelMarshaller;
-
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.inject.Produces;
 
 /**
  * Create Beans from other dependencies that are used in the application.
@@ -38,5 +43,13 @@ public class CompasSclDataServiceConfiguration {
     @ApplicationScoped
     public SclDataModelMarshaller createSclDataModelMarshaller() {
         return new SclDataModelMarshaller();
+    }
+
+    @Startup
+    @Produces
+    @ApplicationScoped
+    @IfBuildProperty(name = "quarkus.datasource.active", stringValue = "false")
+    EntityManager activeEntityManager(@Any InjectableInstance<Session> sessions) {
+        return sessions.getActive();
     }
 }

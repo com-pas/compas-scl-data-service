@@ -100,9 +100,9 @@ public class CompasPluginsResourceService {
 
         return entities.stream()
             .collect(Collectors.toMap(
-                entity -> entity.name,
+                entity -> entity.getName(),
                 entity -> entity,
-                (left, right) -> new Version(left.version).compareTo(new Version(right.version)) >= 0 ? left : right,
+                (left, right) -> new Version(left.getVersion()).compareTo(new Version(right.getVersion())) >= 0 ? left : right,
                 TreeMap::new))
             .values()
             .stream()
@@ -124,7 +124,7 @@ public class CompasPluginsResourceService {
         }
 
         return entities.stream()
-                .max(Comparator.comparing(entity -> new Version(entity.version)))
+                .max(Comparator.comparing(entity -> new Version(entity.getVersion())))
                 .orElseThrow(() -> new CompasNoDataFoundException(
                         String.format("No data entries found for type '%s' and name '%s'", type, name)));
     }
@@ -181,17 +181,17 @@ public class CompasPluginsResourceService {
         }
 
         var entity = new PluginsCustomResource();
-        entity.type = request.type();
-        entity.tenant = DEFAULT_TENANT;
-        entity.name = request.name();
-        entity.description = request.description();
-        entity.contentType = request.contentType();
-        entity.content = request.content();
-        entity.version = resolvedVersion;
-        entity.dataCompatibilityVersion = request.dataCompatibilityVersion();
+        entity.setType(request.type());
+        entity.setTenant(DEFAULT_TENANT);
+        entity.setName(request.name());
+        entity.setDescription(request.description());
+        entity.setContentType(request.contentType());
+        entity.setContent(request.content());
+        entity.setVersion(resolvedVersion);
+        entity.setDataCompatibilityVersion(request.dataCompatibilityVersion());
         entityManager.persist(entity);
 
-        LOGGER.info("Persisted plugins custom resource with id '{}'", entity.id);
+        LOGGER.info("Persisted plugins custom resource with id '{}'", entity.getId());
         return entity;
     }
 
@@ -231,7 +231,7 @@ public class CompasPluginsResourceService {
         }
 
         Version latest = existing.stream()
-                .map(e -> new Version(e.version))
+                .map(e -> new Version(e.getVersion()))
                 .max(Version::compareTo)
                 .orElse(new Version(1, 0, 0));
 

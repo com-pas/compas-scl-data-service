@@ -3,8 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lfenergy.compas.scl.data.repository;
 
-import io.quarkus.hibernate.panache.managed.blocking.PanacheManagedBlockingRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
 import org.lfenergy.compas.scl.data.entities.HistorizedSclFile;
 import org.lfenergy.compas.scl.data.entities.Location;
 import org.lfenergy.compas.scl.data.entities.SclFile;
@@ -19,7 +20,32 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class HistorizedSclFileRepository implements PanacheManagedBlockingRepositoryBase<HistorizedSclFile, UUID> {
+public class HistorizedSclFileRepository {
+
+    private final EntityManager entityManager;
+
+    @Inject
+    public HistorizedSclFileRepository(EntityManager entityManager) {
+        this.entityManager = entityManager;
+    }
+
+    /**
+     * Persists the given history entry.
+     */
+    public void persist(HistorizedSclFile entry) {
+        entityManager.persist(entry);
+    }
+
+    /**
+     * Updates the specified fields in the given history entry.
+     */
+    public long update(String query, Object... params) {
+        var mutation = entityManager.createQuery("update HistorizedSclFile set " + query);
+        for (int i = 0; i < params.length; i++) {
+            mutation.setParameter(i + 1, params[i]);
+        }
+        return mutation.executeUpdate();
+    }
 
     /**
      * Creates and persists a new {@link HistorizedSclFile} row for the given SCL file version.
@@ -33,18 +59,18 @@ public class HistorizedSclFileRepository implements PanacheManagedBlockingReposi
      */
     public void createEntry(UUID sclFileId, Version version, String contentType, String filename, String comment) {
         var key = new SclFileId();
-        key.id = sclFileId;
-        key.majorVersion = (short) version.getMajorVersion();
-        key.minorVersion = (short) version.getMinorVersion();
-        key.patchVersion = (short) version.getPatchVersion();
+        key.setId(sclFileId);
+        key.setMajorVersion((short) version.getMajorVersion());
+        key.setMinorVersion((short) version.getMinorVersion());
+        key.setPatchVersion((short) version.getPatchVersion());
 
-        var sclFile = getSession().getReference(SclFile.class, key);
+        var sclFile = entityManager.getReference(SclFile.class, key);
 
         var entry = new HistorizedSclFile();
-        entry.sclFile = sclFile;
-        entry.contentType = contentType;
-        entry.filename = filename;
-        entry.comment = comment;
+        entry.setSclFile(sclFile);
+        entry.setContentType(contentType);
+        entry.setFilename(filename);
+        entry.setComment(comment);
         persist(entry);
     }
 
@@ -52,26 +78,39 @@ public class HistorizedSclFileRepository implements PanacheManagedBlockingReposi
      * Returns the latest version (by changedAt) for each distinct sclFileId.
      */
     public List<HistorizedSclFile> findAllLatest() {
-        return getSession().createQuery(
-                "from HistorizedSclFile r " +
-                "where r.changedAt = (select max(r2.changedAt) from HistorizedSclFile r2 where r2.sclFile.id.id = r.sclFile.id.id) " +
-                "order by r.sclFile.name",
-                HistorizedSclFile.class)
-            .getResultList();
+        return entityManager.createQuery(
+                        "select r from HistorizedSclFile r join fetch r.sclFile left join fetch r.location " +
+                                "where r.changedAt = (select max(r2.changedAt) from HistorizedSclFile r2 where r2.sclFile.id.id = r.sclFile.id.id) " +
+                                "order by r.sclFile.name",
+                        HistorizedSclFile.class)
+                .getResultList();
     }
 
     /**
      * Returns all versions for a given SCL file UUID, newest first.
      */
     public List<HistorizedSclFile> findAllBySclFileId(UUID sclFileId) {
-        return list("sclFile.id.id = ?1 order by changedAt desc", sclFileId);
+        return entityManager.createQuery(
+                        "select r from HistorizedSclFile r join fetch r.sclFile left join fetch r.location " +
+                                "where r.sclFile.id.id = ?1 order by r.changedAt desc",
+                        HistorizedSclFile.class)
+                .setParameter(1, sclFileId)
+                .getResultList();
     }
 
     /**
      * Returns the most recent HistorizedSclFile for a SCL file, if any.
      */
     public Optional<HistorizedSclFile> findLatestBySclFileId(UUID sclFileId) {
-        return find("sclFile.id.id = ?1 order by changedAt desc", sclFileId).firstResultOptional();
+        return entityManager.createQuery(
+                        "select r from HistorizedSclFile r join fetch r.sclFile left join fetch r.location " +
+                                "where r.sclFile.id.id = ?1 order by r.changedAt desc",
+                        HistorizedSclFile.class)
+                .setParameter(1, sclFileId)
+                .setMaxResults(1)
+                .getResultList()
+                .stream()
+                .findFirst();
     }
 
     /**
@@ -80,17 +119,30 @@ public class HistorizedSclFileRepository implements PanacheManagedBlockingReposi
      */
     public Optional<HistorizedSclFile> findBySclFileIdAndVersion(UUID sclFileId, String version) {
         var v = new Version(version);
-        return find(
-                "sclFile.id.id = ?1 and sclFile.id.majorVersion = ?2 and sclFile.id.minorVersion = ?3 and sclFile.id.patchVersion = ?4",
-                sclFileId, (short) v.getMajorVersion(), (short) v.getMinorVersion(), (short) v.getPatchVersion())
-            .firstResultOptional();
+        return entityManager.createQuery(
+                        "select r from HistorizedSclFile r join fetch r.sclFile left join fetch r.location " +
+                                "where r.sclFile.id.id = ?1 and r.sclFile.id.majorVersion = ?2 " +
+                                "and r.sclFile.id.minorVersion = ?3 and r.sclFile.id.patchVersion = ?4",
+                        HistorizedSclFile.class)
+                .setParameter(1, sclFileId)
+                .setParameter(2, v.getMajorVersion())
+                .setParameter(3, v.getMinorVersion())
+                .setParameter(4, v.getPatchVersion())
+                .setMaxResults(1)
+                .getResultList()
+                .stream()
+                .findFirst();
     }
 
     /**
      * Returns the number of referenced resource entries for the given SCL file UUID.
      */
     public long countBySclFileId(UUID sclFileId) {
-        return count("sclFile.id.id = ?1", sclFileId);
+        return entityManager.createQuery(
+                        "select count(r) from HistorizedSclFile r where r.sclFile.id.id = ?1",
+                        Long.class)
+                .setParameter(1, sclFileId)
+                .getSingleResult();
     }
 
     /**
@@ -118,11 +170,11 @@ public class HistorizedSclFileRepository implements PanacheManagedBlockingReposi
      * filter criteria. Any parameter that is {@code null} or blank is ignored.
      */
     public List<HistorizedSclFile> searchLatest(String type, String name, String locationId,
-                                                 String author, OffsetDateTime from, OffsetDateTime to) {
+                                                String author, OffsetDateTime from, OffsetDateTime to) {
         Map<String, Object> params = new HashMap<>();
         StringBuilder sb = new StringBuilder(
-                "from HistorizedSclFile r " +
-                "where r.changedAt = (select max(r2.changedAt) from HistorizedSclFile r2 where r2.sclFile.id.id = r.sclFile.id.id)");
+                "select r from HistorizedSclFile r join fetch r.sclFile left join fetch r.location " +
+                        "where r.changedAt = (select max(r2.changedAt) from HistorizedSclFile r2 where r2.sclFile.id.id = r.sclFile.id.id)");
 
         if (type != null && !type.isBlank()) {
             sb.append(" and r.sclFile.type = :type");
@@ -137,7 +189,7 @@ public class HistorizedSclFileRepository implements PanacheManagedBlockingReposi
             params.put("locationId", UUID.fromString(locationId));
         }
         if (author != null && !author.isBlank()) {
-            sb.append(" and lower(r.author) like :author");
+            sb.append(" and lower(r.sclFile.createdBy) like :author");
             params.put("author", "%" + author.toLowerCase() + "%");
         }
         if (from != null) {
@@ -150,7 +202,7 @@ public class HistorizedSclFileRepository implements PanacheManagedBlockingReposi
         }
         sb.append(" order by r.sclFile.name");
 
-        var query = getSession().createQuery(sb.toString(), HistorizedSclFile.class);
+        var query = entityManager.createQuery(sb.toString(), HistorizedSclFile.class);
         params.forEach(query::setParameter);
         return query.getResultList();
     }

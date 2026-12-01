@@ -13,10 +13,10 @@ class SclFileIdTest {
 
     private SclFileId buildId(UUID id, short major, short minor, short patch) {
         var fileId = new SclFileId();
-        fileId.id = id;
-        fileId.majorVersion = major;
-        fileId.minorVersion = minor;
-        fileId.patchVersion = patch;
+        fileId.setId(id);
+        fileId.setMajorVersion(major);
+        fileId.setMinorVersion(minor);
+        fileId.setPatchVersion(patch);
         return fileId;
     }
 

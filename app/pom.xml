@@ -30,11 +30,6 @@ SPDX-License-Identifier: Apache-2.0
             <artifactId>repository</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.lfenergy.compas.scl.data</groupId>
-            <artifactId>repository-postgresql</artifactId>
-        </dependency>
-
-        <dependency>
             <groupId>org.lfenergy.compas.core</groupId>
             <artifactId>commons</artifactId>
         </dependency>
@@ -177,20 +172,17 @@ SPDX-License-Identifier: Apache-2.0
                          This information is written in "target\quarkus-artifact.properties" and used by the integration tests (failsafe).
                       -->
                     <execution>
-                        <id>build-postgresql</id>
+                        <id>build-application</id>
                         <goals>
                             <goal>build</goal>
                         </goals>
                         <configuration>
                             <properties>
-                                <quarkus.profile>prod-postgresql</quarkus.profile>
-                                <quarkus.package.output-directory>postgresql-quarkus-app
-                                </quarkus.package.output-directory>
-                                <quarkus.docker.dockerfile-jvm-path>src/main/docker/Dockerfile-postgresql.jvm
+                                <quarkus.docker.dockerfile-jvm-path>src/main/docker/Dockerfile.jvm
                                 </quarkus.docker.dockerfile-jvm-path>
-                                <quarkus.docker.dockerfile-native-path>src/main/docker/Dockerfile-postgresql.native
+                                <quarkus.docker.dockerfile-native-path>src/main/docker/Dockerfile.native
                                 </quarkus.docker.dockerfile-native-path>
-                                <quarkus.container-image.tag>${project.version}-postgresql</quarkus.container-image.tag>
+                                <quarkus.container-image.tag>${project.version}</quarkus.container-image.tag>
                             </properties>
                         </configuration>
                     </execution>
@@ -206,6 +198,42 @@ SPDX-License-Identifier: Apache-2.0
                         <maven.home>${maven.home}</maven.home>
                     </systemPropertyVariables>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>default-test</id>
+                        <configuration>
+                            <excludedGroups>io.quarkus.test.junit.QuarkusTest</excludedGroups>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>test-postgres</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <groups>io.quarkus.test.junit.QuarkusTest</groups>
+                            <systemPropertyVariables>
+                                <quarkus.test.profile>test</quarkus.test.profile>
+                            </systemPropertyVariables>
+                            <reportsDirectory>${project.build.directory}/surefire-reports/postgres</reportsDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>test-sqlite</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <groups>io.quarkus.test.junit.QuarkusTest</groups>
+                            <systemPropertyVariables>
+                                <quarkus.test.profile>test-sqlite</quarkus.test.profile>
+                            </systemPropertyVariables>
+                            <reportsDirectory>${project.build.directory}/surefire-reports/sqlite</reportsDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
@@ -225,19 +253,51 @@ SPDX-License-Identifier: Apache-2.0
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-failsafe-plugin</artifactId>
                         <version>${surefire-plugin.version}</version>
+                        <configuration>
+                            <systemPropertyVariables>
+                                <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+                                <maven.home>${maven.home}</maven.home>
+                            </systemPropertyVariables>
+                        </configuration>
                         <executions>
                             <execution>
+                                <id>integration-test-postgres</id>
                                 <goals>
                                     <goal>integration-test</goal>
-                                    <goal>verify</goal>
                                 </goals>
                                 <configuration>
                                     <systemPropertyVariables>
-                                        <java.util.logging.manager>
-                                            org.jboss.logmanager.LogManager
-                                        </java.util.logging.manager>
-                                        <maven.home>${maven.home}</maven.home>
+                                        <quarkus.profile>prod</quarkus.profile>
+                                        <quarkus.log.file.path>${project.build.directory}/quarkus-jvm-postgres.log</quarkus.log.file.path>
                                     </systemPropertyVariables>
+                                    <reportsDirectory>${project.build.directory}/failsafe-reports/jvm-postgres</reportsDirectory>
+                                    <summaryFile>${project.build.directory}/failsafe-reports/failsafe-summary-jvm-postgres.xml</summaryFile>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>integration-test-sqlite</id>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                </goals>
+                                <configuration>
+                                    <systemPropertyVariables>
+                                        <quarkus.profile>prod,sqlite</quarkus.profile>
+                                        <quarkus.log.file.path>${project.build.directory}/quarkus-jvm-sqlite.log</quarkus.log.file.path>
+                                    </systemPropertyVariables>
+                                    <reportsDirectory>${project.build.directory}/failsafe-reports/jvm-sqlite</reportsDirectory>
+                                    <summaryFile>${project.build.directory}/failsafe-reports/failsafe-summary-jvm-sqlite.xml</summaryFile>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>verify</id>
+                                <goals>
+                                    <goal>verify</goal>
+                                </goals>
+                                <configuration>
+                                    <summaryFiles>
+                                        <summaryFile>${project.build.directory}/failsafe-reports/failsafe-summary-jvm-postgres.xml</summaryFile>
+                                        <summaryFile>${project.build.directory}/failsafe-reports/failsafe-summary-jvm-sqlite.xml</summaryFile>
+                                    </summaryFiles>
                                 </configuration>
                             </execution>
                         </executions>
@@ -259,36 +319,57 @@ SPDX-License-Identifier: Apache-2.0
                 <quarkus.native.compression.level>5</quarkus.native.compression.level>
             </properties>
 
-            <dependencies>
-                <dependency>
-                    <groupId>io.quarkus</groupId>
-                    <artifactId>quarkus-reactive-pg-client</artifactId>
-                </dependency>
-                <dependency>
-                    <groupId>io.quarkus</groupId>
-                    <artifactId>quarkus-hibernate-reactive-panache-common</artifactId>
-                </dependency>
-            </dependencies>
-
             <build>
                 <plugins>
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-failsafe-plugin</artifactId>
                         <version>${surefire-plugin.version}</version>
+                        <configuration>
+                            <systemPropertyVariables>
+                                <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+                                <maven.home>${maven.home}</maven.home>
+                            </systemPropertyVariables>
+                        </configuration>
                         <executions>
                             <execution>
+                                <id>integration-test-postgres</id>
                                 <goals>
                                     <goal>integration-test</goal>
-                                    <goal>verify</goal>
                                 </goals>
                                 <configuration>
                                     <systemPropertyVariables>
-                                        <java.util.logging.manager>
-                                            org.jboss.logmanager.LogManager
-                                        </java.util.logging.manager>
-                                        <maven.home>${maven.home}</maven.home>
+                                        <quarkus.profile>prod</quarkus.profile>
+                                        <quarkus.log.file.path>${project.build.directory}/quarkus-postgres.log</quarkus.log.file.path>
                                     </systemPropertyVariables>
+                                    <reportsDirectory>${project.build.directory}/failsafe-reports/postgres</reportsDirectory>
+                                    <summaryFile>${project.build.directory}/failsafe-reports/failsafe-summary-postgres.xml</summaryFile>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>integration-test-sqlite</id>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                </goals>
+                                <configuration>
+                                    <systemPropertyVariables>
+                                        <quarkus.profile>prod,sqlite</quarkus.profile>
+                                        <quarkus.log.file.path>${project.build.directory}/quarkus-sqlite.log</quarkus.log.file.path>
+                                    </systemPropertyVariables>
+                                    <reportsDirectory>${project.build.directory}/failsafe-reports/sqlite</reportsDirectory>
+                                    <summaryFile>${project.build.directory}/failsafe-reports/failsafe-summary-sqlite.xml</summaryFile>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>verify</id>
+                                <goals>
+                                    <goal>verify</goal>
+                                </goals>
+                                <configuration>
+                                    <summaryFiles>
+                                        <summaryFile>${project.build.directory}/failsafe-reports/failsafe-summary-postgres.xml</summaryFile>
+                                        <summaryFile>${project.build.directory}/failsafe-reports/failsafe-summary-sqlite.xml</summaryFile>
+                                    </summaryFiles>
                                 </configuration>
                             </execution>
                         </executions>
