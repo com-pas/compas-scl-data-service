@@ -19,12 +19,10 @@ parts of this repository can also be used separately in your own component to ma
 Service Layer can be used as Java component to manage them. For more information about the architecture go
 to [documentation](doc/compas-scl-data-service.md).
 
-There is currently one database implementations available.
+There is currently one database implementations available that supports both PostgreSQL and SQLite and can be selected
+at startup with PostgreSQL being the default.
 
-- For more development information about the PostgreSQL Implementation go to [PostgreSQL](doc/postgresql.md).
-
-> **Note:** When switching between implementation it's a good practise to first execute a maven clean to remove
-> old dependencies from the target directory in the app module.
+- For more development information about the database implementation go to [Database](doc/database.md).
 
 ## Development
 
