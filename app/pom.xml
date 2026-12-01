@@ -313,7 +313,7 @@ SPDX-License-Identifier: Apache-2.0
                 <!-- Make a Docker Image, so the integration tests will be executed against the container -->
                 <quarkus.container-image.build>true</quarkus.container-image.build>
 
-                <quarkus.package.type>native</quarkus.package.type>
+                <quarkus.native.enabled>true</quarkus.native.enabled>
                 <!-- Allows for creating a Linux executable without GraalVM being installed -->
                 <quarkus.native.container-build>true</quarkus.native.container-build>
                 <quarkus.native.compression.level>5</quarkus.native.compression.level>
