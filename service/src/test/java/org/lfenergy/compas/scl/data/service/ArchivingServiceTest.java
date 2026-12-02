@@ -13,6 +13,7 @@ import org.lfenergy.compas.scl.data.entities.SclFile;
 import org.lfenergy.compas.scl.data.entities.SclFileId;
 import org.lfenergy.compas.scl.data.exception.CompasNoDataFoundException;
 import org.lfenergy.compas.scl.data.exception.CompasSclDataServiceException;
+import org.lfenergy.compas.scl.data.model.Version;
 import org.lfenergy.compas.scl.data.repository.ArchivedResourceRepository;
 import org.lfenergy.compas.scl.data.repository.HistorizedSclFileRepository;
 import org.lfenergy.compas.scl.data.rest.api.archive.ArchivedResourcesSearch;
@@ -245,17 +246,10 @@ class ArchivingServiceTest {
         when(historizedSclFileRepository.findLatestBySclFileId(id))
                 .thenReturn(Optional.of(hSclFile));
         when(archiveRepository.existsByResourceIdAndVersion(id, "1.0.0")).thenReturn(false);
-        when(historizedSclFileRepository.update(anyString(), any(), any(), any(), any()))
-                .thenReturn(1L);
 
         service.archiveSclResource(id, "1.0.0");
 
-        verify(historizedSclFileRepository).update(
-                contains("archived = true"),
-                eq(id),
-                eq(1),
-                eq(0),
-                eq(0));
+        verify(historizedSclFileRepository).markArchived(id, new Version(1, 0, 0));
     }
 
     @Test
@@ -266,10 +260,10 @@ class ArchivingServiceTest {
         when(historizedSclFileRepository.findLatestBySclFileId(id))
                 .thenReturn(Optional.of(hSclFile));
         when(archiveRepository.existsByResourceIdAndVersion(id, "1.0.0")).thenReturn(false);
-        when(historizedSclFileRepository.update(anyString(), any(), any(), any(), any()))
-                .thenReturn(1L);
 
         service.archiveSclResource(id, "1.0.0");
+
+        verify(historizedSclFileRepository).markArchived(id, new Version(1, 0, 0));
 
         var captor = ArgumentCaptor.forClass(org.lfenergy.compas.scl.data.entities.ArchivedResource.class);
         verify(archiveRepository).persist(captor.capture());
@@ -287,11 +281,10 @@ class ArchivingServiceTest {
         when(historizedSclFileRepository.findLatestBySclFileId(id))
                 .thenReturn(Optional.of(hSclFile));
         when(archiveRepository.existsByResourceIdAndVersion(id, "1.0.0")).thenReturn(false);
-        when(historizedSclFileRepository.update(anyString(), any(), any(), any(), any()))
-                .thenReturn(1L);
 
         var dto = service.archiveSclResource(id, "1.0.0");
 
+        verify(historizedSclFileRepository).markArchived(id, new Version(1, 0, 0));
         assertNotNull(dto);
         assertEquals(id.toString(), dto.getUuid());
     }

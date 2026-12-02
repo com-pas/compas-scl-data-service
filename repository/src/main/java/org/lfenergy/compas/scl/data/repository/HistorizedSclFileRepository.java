@@ -37,14 +37,18 @@ public class HistorizedSclFileRepository {
     }
 
     /**
-     * Updates the specified fields in the given history entry.
+     * Marks the given SCL file version as archived.
      */
-    public long update(String query, Object... params) {
-        var mutation = entityManager.createQuery("update HistorizedSclFile set " + query);
-        for (int i = 0; i < params.length; i++) {
-            mutation.setParameter(i + 1, params[i]);
-        }
-        return mutation.executeUpdate();
+    public long markArchived(UUID sclFileId, Version version) {
+        return entityManager.createQuery(
+                        "update HistorizedSclFile set archived = true where sclFile.id.id = ?1 " +
+                                "and sclFile.id.majorVersion = ?2 and sclFile.id.minorVersion = ?3 " +
+                                "and sclFile.id.patchVersion = ?4")
+                .setParameter(1, sclFileId)
+                .setParameter(2, version.getMajorVersion())
+                .setParameter(3, version.getMinorVersion())
+                .setParameter(4, version.getPatchVersion())
+                .executeUpdate();
     }
 
     /**
@@ -152,7 +156,10 @@ public class HistorizedSclFileRepository {
      * @param location  the Location entity to assign to
      */
     public void assignToLocation(UUID sclFileId, Location location) {
-        update("location = ?1 where sclFile.id.id = ?2", location, sclFileId);
+        entityManager.createQuery("update HistorizedSclFile set location = ?1 where sclFile.id.id = ?2")
+                .setParameter(1, location)
+                .setParameter(2, sclFileId)
+                .executeUpdate();
     }
 
     /**
@@ -162,7 +169,10 @@ public class HistorizedSclFileRepository {
      * @param locationId UUID of the location to unassign from
      */
     public void unassignFromLocation(UUID sclFileId, UUID locationId) {
-        update("location = null where sclFile.id.id = ?1 and location.id = ?2", sclFileId, locationId);
+        entityManager.createQuery("update HistorizedSclFile set location = null where sclFile.id.id = ?1 and location.id = ?2")
+                .setParameter(1, sclFileId)
+                .setParameter(2, locationId)
+                .executeUpdate();
     }
 
     /**

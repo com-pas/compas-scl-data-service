@@ -129,8 +129,10 @@ public class CompasSclDataRepository {
                 var who = row.get("author", String.class);
                 var changedAt = row.get("changedAt", OffsetDateTime.class);
                 var creationDate = row.get("creationDate", LocalDateTime.class);
-                var timestamp = changedAt != null ? changedAt.atZoneSameInstant(ZoneId.systemDefault())
-                        : (creationDate != null ? creationDate.atZone(ZoneId.systemDefault()) : null);
+                var timestamp = changedAt != null ? changedAt.atZoneSameInstant(ZoneId.systemDefault()) : null;
+                if (timestamp == null && creationDate != null) {
+                    timestamp = creationDate.atZone(ZoneId.systemDefault());
+                }
                 var when = timestamp == null ? null : formatter.format(timestamp);
                 var what = row.get("what", String.class);
 

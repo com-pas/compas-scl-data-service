@@ -310,6 +310,25 @@ class HistorizedSclFileRepositoryTest {
     }
 
     @Test
+    void markArchived_WhenCalled_ThenBindsSclFileIdAndVersionComponents() {
+        var sclFileId = UUID.randomUUID();
+        when(entityManager.createQuery(
+                "update HistorizedSclFile set archived = true where sclFile.id.id = ?1 " +
+                        "and sclFile.id.majorVersion = ?2 and sclFile.id.minorVersion = ?3 " +
+                        "and sclFile.id.patchVersion = ?4"))
+                .thenReturn(mutationQuery);
+        when(mutationQuery.executeUpdate()).thenReturn(2);
+
+        assertEquals(2L, repository.markArchived(sclFileId, new Version(2, 3, 4)));
+
+        verify(mutationQuery).setParameter(1, sclFileId);
+        verify(mutationQuery).setParameter(2, 2);
+        verify(mutationQuery).setParameter(3, 3);
+        verify(mutationQuery).setParameter(4, 4);
+        verify(mutationQuery).executeUpdate();
+    }
+
+    @Test
     void assignToLocation_WhenCalled_ThenExecutesBulkUpdate() {
         var sclFileId = UUID.randomUUID();
         var location = new Location();

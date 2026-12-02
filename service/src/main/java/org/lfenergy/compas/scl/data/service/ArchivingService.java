@@ -20,6 +20,7 @@ import org.lfenergy.compas.scl.data.rest.api.archive.ResourceTag;
 
 import java.io.File;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -70,7 +71,7 @@ public class ArchivingService {
         entity.setType(sclFile.getSclFile().getType());
         entity.setContentType(contentType);
         entity.setModifiedAt(sclFile.getChangedAt());
-        entity.setArchivedAt(OffsetDateTime.now());
+        entity.setArchivedAt(OffsetDateTime.now(ZoneId.systemDefault()));
 
         archiveRepository.persist(entity);
         return toDto(entity);
@@ -99,9 +100,7 @@ public class ArchivingService {
         var sclFile = sclFileOptional.get();
         // Mark the referenced resource entry as archived
         var v = new Version(version);
-        historizedSclFileRepository.update(
-            "archived = true where sclFile.id.id = ?1 and sclFile.id.majorVersion = ?2 and sclFile.id.minorVersion = ?3 and sclFile.id.patchVersion = ?4",
-            id, v.getMajorVersion(), v.getMinorVersion(), v.getPatchVersion());
+        historizedSclFileRepository.markArchived(id, v);
 
         // FIXME: storing the SCL content in the archive as well, to be able to restore it later if needed
         var archivedResource = new org.lfenergy.compas.scl.data.entities.ArchivedResource();
@@ -114,7 +113,7 @@ public class ArchivingService {
         archivedResource.setType(sclFile.getSclFile().getType());
         archivedResource.setContentType(sclFile.getSclFile().getType());
         archivedResource.setModifiedAt(sclFile.getChangedAt());
-        archivedResource.setArchivedAt(OffsetDateTime.now());
+        archivedResource.setArchivedAt(OffsetDateTime.now(ZoneId.systemDefault()));
 
         archiveRepository.persist(archivedResource);
         return toDto(archivedResource);

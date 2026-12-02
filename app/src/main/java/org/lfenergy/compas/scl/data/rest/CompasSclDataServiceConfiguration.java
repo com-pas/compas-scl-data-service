@@ -5,7 +5,6 @@ package org.lfenergy.compas.scl.data.rest;
 
 import io.quarkus.arc.InjectableInstance;
 import io.quarkus.arc.properties.IfBuildProperty;
-import io.quarkus.runtime.Startup;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Any;
@@ -45,7 +44,6 @@ public class CompasSclDataServiceConfiguration {
         return new SclDataModelMarshaller();
     }
 
-    @Startup
     @Produces
     @ApplicationScoped
     @IfBuildProperty(name = "quarkus.datasource.active", stringValue = "false")

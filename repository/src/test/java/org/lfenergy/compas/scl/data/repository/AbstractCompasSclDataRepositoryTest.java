@@ -128,8 +128,14 @@ public abstract class AbstractCompasSclDataRepositoryTest {
         history.createEntry(uuid, version1, "application/xml", "old.scd", "Initial version");
         history.createEntry(uuid, version2, "application/xml", "new.scd", "Updated version");
         entityManager.flush();
-        history.update("changedAt = ?1 where filename = ?2", changedAt1, "old.scd");
-        history.update("changedAt = ?1 where filename = ?2", changedAt2, "new.scd");
+        entityManager.createQuery("update HistorizedSclFile set changedAt = ?1 where filename = ?2")
+                .setParameter(1, changedAt1)
+                .setParameter(2, "old.scd")
+                .executeUpdate();
+        entityManager.createQuery("update HistorizedSclFile set changedAt = ?1 where filename = ?2")
+                .setParameter(1, changedAt2)
+                .setParameter(2, "new.scd")
+                .executeUpdate();
         entityManager.clear();
 
         var items = repository.listVersionsByUUID(TYPE, uuid);
