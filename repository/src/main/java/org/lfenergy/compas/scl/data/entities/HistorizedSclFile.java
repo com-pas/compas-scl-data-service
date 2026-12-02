@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lfenergy.compas.scl.data.entities;
 
-import io.quarkus.hibernate.panache.PanacheEntityBase;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -22,18 +21,18 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "historized_scl_file")
-public class HistorizedSclFile extends PanacheEntityBase {
+public class HistorizedSclFile {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    public UUID id;
+    private UUID id;
 
     /**
      * The location this resource is assigned to. May be {@code null} if unassigned.
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "location_id")
-    public Location location;
+    private Location location;
 
     /**
      * The referenced {@code scl_file} entry, eagerly fetched.
@@ -46,26 +45,98 @@ public class HistorizedSclFile extends PanacheEntityBase {
         @JoinColumn(name = "scl_file_minor_version",  referencedColumnName = "minor_version"),
         @JoinColumn(name = "scl_file_patch_version",  referencedColumnName = "patch_version")
     })
-    public SclFile sclFile;
+    private SclFile sclFile;
 
     @Column(name = "content_type", nullable = false)
-    public String contentType;
+    private String contentType;
 
     @Column(nullable = false)
-    public String filename;
+    private String filename;
 
     @Column(columnDefinition = "text")
-    public String comment;
+    private String comment;
 
     @CreationTimestamp
     @Column(name = "changed_at", nullable = false) // duplicated from scl_file created_at but this timestamp contains timezone
-    public OffsetDateTime changedAt;
+    private OffsetDateTime changedAt;
 
     @Column(nullable = false)
-    public boolean archived = false;
+    private boolean archived = false;
 
     @Column(nullable = false)
-    public boolean available = true;
+    private boolean available = true;
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public Location getLocation() {
+        return location;
+    }
+
+    public void setLocation(Location location) {
+        this.location = location;
+    }
+
+    public SclFile getSclFile() {
+        return sclFile;
+    }
+
+    public void setSclFile(SclFile sclFile) {
+        this.sclFile = sclFile;
+    }
+
+    public String getContentType() {
+        return contentType;
+    }
+
+    public void setContentType(String contentType) {
+        this.contentType = contentType;
+    }
+
+    public String getFilename() {
+        return filename;
+    }
+
+    public void setFilename(String filename) {
+        this.filename = filename;
+    }
+
+    public String getComment() {
+        return comment;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
+    }
+
+    public OffsetDateTime getChangedAt() {
+        return changedAt;
+    }
+
+    public void setChangedAt(OffsetDateTime changedAt) {
+        this.changedAt = changedAt;
+    }
+
+    public boolean isArchived() {
+        return archived;
+    }
+
+    public void setArchived(boolean archived) {
+        this.archived = archived;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
 
     @Override
     public boolean equals(Object o) {

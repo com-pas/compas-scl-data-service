@@ -12,10 +12,10 @@ import static org.junit.jupiter.api.Assertions.*;
 public class SclFileGroupTest {
     private SclFileGroup buildSclFileGroup(UUID id, String code, String name, String description) {
         var fileGroup = new SclFileGroup();
-        fileGroup.id = id;
-        fileGroup.code = code;
-        fileGroup.name = name;
-        fileGroup.description = description;
+        fileGroup.setId(id);
+        fileGroup.setCode(code);
+        fileGroup.setName(name);
+        fileGroup.setDescription(description);
         return fileGroup;
     }
 

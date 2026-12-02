@@ -55,8 +55,8 @@ public class CompasCommonResource {
         var response = new TypeListResponse();
         response.setTypes(
                 sclFileGroups.stream()
-                        .filter(sclFileGroup -> roles.contains(sclFileGroup.code + "_" + READ_ROLE))
-                        .map(sclFileGroup -> new Type(sclFileGroup.code, sclFileGroup.description))
+                        .filter(sclFileGroup -> roles.contains(sclFileGroup.getCode() + "_" + READ_ROLE))
+                        .map(sclFileGroup -> new Type(sclFileGroup.getCode(), sclFileGroup.getDescription()))
                         .sorted(Comparator.comparing(Type::getDescription))
                         .toList());
         return Uni.createFrom().item(response);

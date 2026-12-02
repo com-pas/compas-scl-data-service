@@ -6,8 +6,6 @@ package org.lfenergy.compas.scl.data.entities;
 import org.junit.jupiter.api.Test;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -17,21 +15,21 @@ class ArchivedResourceTest {
     private ArchivedResource buildEntity(UUID id) {
         var now = OffsetDateTime.now();
         var e = new ArchivedResource();
-        e.id = id;
-        e.resourceId = UUID.randomUUID();
-        e.name = "test-resource";
-        e.version = "1.0.0";
-        e.locationId = UUID.randomUUID().toString();
-        e.location = "LOC-01";
-        e.note = "a note";
-        e.author = "alice";
-        e.approver = "bob";
-        e.type = "SCD";
-        e.contentType = "application/xml";
-        e.voltage = "110kV";
-        e.modifiedAt = now.minusDays(1);
-        e.archivedAt = now;
-        e.archivingComment = "archived for release";
+        e.setId(id);
+        e.setResourceId(UUID.randomUUID());
+        e.setName("test-resource");
+        e.setVersion("1.0.0");
+        e.setLocationId(UUID.randomUUID().toString());
+        e.setLocation("LOC-01");
+        e.setNote("a note");
+        e.setAuthor("alice");
+        e.setApprover("bob");
+        e.setType("SCD");
+        e.setContentType("application/xml");
+        e.setVoltage("110kV");
+        e.setModifiedAt(now.minusDays(1));
+        e.setArchivedAt(now);
+        e.setArchivingComment("archived for release");
         return e;
     }
 
@@ -40,8 +38,8 @@ class ArchivedResourceTest {
     @Test
     void newEntity_ThenFieldsListIsEmptyByDefault() {
         var entity = new ArchivedResource();
-        assertNotNull(entity.fields);
-        assertTrue(entity.fields.isEmpty());
+        assertNotNull(entity.getFields());
+        assertTrue(entity.getFields().isEmpty());
     }
 
     // ---- equals() ----------------------------------------------------------
@@ -70,14 +68,14 @@ class ArchivedResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.archivedAt = now;
-        a.modifiedAt = now.minusDays(1);
+        a.setArchivedAt(now);
+        a.setModifiedAt(now.minusDays(1));
 
         var b = buildEntity(id);
-        b.resourceId = a.resourceId;
-        b.locationId = a.locationId;
-        b.archivedAt = now;
-        b.modifiedAt = now.minusDays(1);
+        b.setResourceId(a.getResourceId());
+        b.setLocationId(a.getLocationId());
+        b.setArchivedAt(now);
+        b.setModifiedAt(now.minusDays(1));
 
         assertEquals(a, b);
     }
@@ -86,10 +84,10 @@ class ArchivedResourceTest {
     void equals_WhenDifferentId_ThenReturnsFalse() {
         var a = buildEntity(UUID.randomUUID());
         var b = buildEntity(UUID.randomUUID());
-        b.resourceId = a.resourceId;
-        b.locationId = a.locationId;
-        b.modifiedAt = a.modifiedAt;
-        b.archivedAt = a.archivedAt;
+        b.setResourceId(a.getResourceId());
+        b.setLocationId(a.getLocationId());
+        b.setModifiedAt(a.getModifiedAt());
+        b.setArchivedAt(a.getArchivedAt());
 
         assertNotEquals(a, b);
     }
@@ -100,15 +98,15 @@ class ArchivedResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.archivedAt = now;
-        a.modifiedAt = now;
+        a.setArchivedAt(now);
+        a.setModifiedAt(now);
 
         var b = buildEntity(id);
-        b.resourceId = a.resourceId;
-        b.locationId = a.locationId;
-        b.archivedAt = now;
-        b.modifiedAt = now;
-        b.name = "different-name";
+        b.setResourceId(a.getResourceId());
+        b.setLocationId(a.getLocationId());
+        b.setArchivedAt(now);
+        b.setModifiedAt(now);
+        b.setName("different-name");
 
         assertNotEquals(a, b);
     }
@@ -119,15 +117,15 @@ class ArchivedResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.archivedAt = now;
-        a.modifiedAt = now;
+        a.setArchivedAt(now);
+        a.setModifiedAt(now);
 
         var b = buildEntity(id);
-        b.resourceId = a.resourceId;
-        b.locationId = a.locationId;
-        b.archivedAt = now;
-        b.modifiedAt = now;
-        b.version = "2.0.0";
+        b.setResourceId(a.getResourceId());
+        b.setLocationId(a.getLocationId());
+        b.setArchivedAt(now);
+        b.setModifiedAt(now);
+        b.setVersion("2.0.0");
 
         assertNotEquals(a, b);
     }
@@ -138,15 +136,15 @@ class ArchivedResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.archivedAt = now;
-        a.modifiedAt = now;
+        a.setArchivedAt(now);
+        a.setModifiedAt(now);
 
         var b = buildEntity(id);
-        b.resourceId = a.resourceId;
-        b.locationId = a.locationId;
-        b.archivedAt = now;
-        b.modifiedAt = now;
-        b.type = "CID";
+        b.setResourceId(a.getResourceId());
+        b.setLocationId(a.getLocationId());
+        b.setArchivedAt(now);
+        b.setModifiedAt(now);
+        b.setType("CID");
 
         assertNotEquals(a, b);
     }
@@ -157,15 +155,15 @@ class ArchivedResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.archivedAt = now;
-        a.modifiedAt = now;
+        a.setArchivedAt(now);
+        a.setModifiedAt(now);
 
         var b = buildEntity(id);
-        b.resourceId = a.resourceId;
-        b.locationId = a.locationId;
-        b.archivedAt = now;
-        b.modifiedAt = now;
-        b.author = "charlie";
+        b.setResourceId(a.getResourceId());
+        b.setLocationId(a.getLocationId());
+        b.setArchivedAt(now);
+        b.setModifiedAt(now);
+        b.setAuthor("charlie");
 
         assertNotEquals(a, b);
     }
@@ -176,19 +174,19 @@ class ArchivedResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.archivedAt = now;
-        a.modifiedAt = now;
+        a.setArchivedAt(now);
+        a.setModifiedAt(now);
 
         var b = buildEntity(id);
-        b.resourceId = a.resourceId;
-        b.locationId = a.locationId;
-        b.archivedAt = now;
-        b.modifiedAt = now;
+        b.setResourceId(a.getResourceId());
+        b.setLocationId(a.getLocationId());
+        b.setArchivedAt(now);
+        b.setModifiedAt(now);
 
         var tag = new ResourceTag();
-        tag.key = "k";
-        tag.value = "v";
-        b.fields = new ArrayList<>(List.of(tag));
+        tag.setKey("k");
+        tag.setValue("v");
+        b.getFields().add(tag);
 
         assertNotEquals(a, b);
     }
@@ -199,15 +197,15 @@ class ArchivedResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.archivedAt = now;
-        a.modifiedAt = now;
+        a.setArchivedAt(now);
+        a.setModifiedAt(now);
 
         var b = buildEntity(id);
-        b.resourceId = a.resourceId;
-        b.locationId = a.locationId;
-        b.archivedAt = now;
-        b.modifiedAt = now;
-        b.archivingComment = "different comment";
+        b.setResourceId(a.getResourceId());
+        b.setLocationId(a.getLocationId());
+        b.setArchivedAt(now);
+        b.setModifiedAt(now);
+        b.setArchivingComment("different comment");
 
         assertNotEquals(a, b);
     }
@@ -220,14 +218,14 @@ class ArchivedResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.archivedAt = now;
-        a.modifiedAt = now.minusDays(1);
+        a.setArchivedAt(now);
+        a.setModifiedAt(now.minusDays(1));
 
         var b = buildEntity(id);
-        b.resourceId = a.resourceId;
-        b.locationId = a.locationId;
-        b.archivedAt = now;
-        b.modifiedAt = now.minusDays(1);
+        b.setResourceId(a.getResourceId());
+        b.setLocationId(a.getLocationId());
+        b.setArchivedAt(now);
+        b.setModifiedAt(now.minusDays(1));
 
         assertEquals(a.hashCode(), b.hashCode());
     }

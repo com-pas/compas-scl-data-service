@@ -13,10 +13,10 @@ class LocationTest {
 
     private Location buildLocation(UUID id, String key, String name, String description) {
         var loc = new Location();
-        loc.id = id;
-        loc.key = key;
-        loc.name = name;
-        loc.description = description;
+        loc.setId(id);
+        loc.setKey(key);
+        loc.setName(name);
+        loc.setDescription(description);
         return loc;
     }
 
@@ -25,7 +25,7 @@ class LocationTest {
     @Test
     void newLocation_ThenAssignedResourcesDefaultsToZero() {
         var loc = new Location();
-        assertEquals(0, loc.assignedResources);
+        assertEquals(0, loc.getAssignedResources());
     }
 
     // ---- equals() ----------------------------------------------------------
@@ -101,7 +101,7 @@ class LocationTest {
         var id = UUID.randomUUID();
         var a = buildLocation(id, "K1", "Name1", "desc");
         var b = buildLocation(id, "K1", "Name1", "desc");
-        b.assignedResources = 5;
+        b.setAssignedResources(5);
         assertEquals(a, b);
     }
 

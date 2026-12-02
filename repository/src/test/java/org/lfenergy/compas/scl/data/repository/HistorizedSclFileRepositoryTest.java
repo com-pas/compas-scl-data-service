@@ -3,8 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lfenergy.compas.scl.data.repository;
 
-import org.hibernate.Session;
-import org.hibernate.query.Query;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
+import jakarta.persistence.TypedQuery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,11 +16,11 @@ import org.lfenergy.compas.scl.data.entities.SclFileId;
 import org.lfenergy.compas.scl.data.model.Version;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
+import org.mockito.Answers;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,27 +28,25 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-@SuppressWarnings("unchecked")
 class HistorizedSclFileRepositoryTest {
 
     @Mock
-    private Session session;
+    private EntityManager entityManager;
 
-    @Mock
-    private Query<HistorizedSclFile> query;
+    @Mock(answer = Answers.RETURNS_SELF)
+    private TypedQuery<HistorizedSclFile> query;
+
+    @Mock(answer = Answers.RETURNS_SELF)
+    private TypedQuery<Long> countQuery;
+
+    @Mock(answer = Answers.RETURNS_SELF)
+    private Query mutationQuery;
 
     private HistorizedSclFileRepository repository;
 
     @BeforeEach
     void setUp() {
-        // Create a testable subclass that overrides getSession() since Quarkus/Panache
-        // is not available in plain unit tests.
-        repository = spy(new HistorizedSclFileRepository() {
-            @Override
-            public Session getSession() {
-                return session;
-            }
-        });
+        repository = new HistorizedSclFileRepository(entityManager);
     }
 
     // ---- createEntry -------------------------------------------------------
@@ -57,36 +56,34 @@ class HistorizedSclFileRepositoryTest {
         var sclFileId = UUID.randomUUID();
         var version = new Version(1, 2, 3);
         var sclFileProxy = new SclFile();
-        when(session.getReference(eq(SclFile.class), any(SclFileId.class))).thenReturn(sclFileProxy);
-        doNothing().when(repository).persist(any(HistorizedSclFile.class));
+        when(entityManager.getReference(eq(SclFile.class), any(SclFileId.class))).thenReturn(sclFileProxy);
 
         repository.createEntry(sclFileId, version, "application/xml", "file.scd", "initial comment");
 
         var captor = ArgumentCaptor.forClass(HistorizedSclFile.class);
-        verify(repository).persist(captor.capture());
+        verify(entityManager).persist(captor.capture());
         var persisted = captor.getValue();
-        assertSame(sclFileProxy, persisted.sclFile);
-        assertEquals("application/xml", persisted.contentType);
-        assertEquals("file.scd", persisted.filename);
-        assertEquals("initial comment", persisted.comment);
+        assertSame(sclFileProxy, persisted.getSclFile());
+        assertEquals("application/xml", persisted.getContentType());
+        assertEquals("file.scd", persisted.getFilename());
+        assertEquals("initial comment", persisted.getComment());
     }
 
     @Test
     void createEntry_WhenCalled_ThenSclFileIdIsBuiltFromVersionComponents() {
         var sclFileId = UUID.randomUUID();
         var version = new Version(2, 5, 7);
-        when(session.getReference(eq(SclFile.class), any(SclFileId.class))).thenReturn(new SclFile());
-        doNothing().when(repository).persist(any(HistorizedSclFile.class));
+        when(entityManager.getReference(eq(SclFile.class), any(SclFileId.class))).thenReturn(new SclFile());
 
         repository.createEntry(sclFileId, version, "application/xml", "file.scd", null);
 
         var keyCaptor = ArgumentCaptor.forClass(SclFileId.class);
-        verify(session).getReference(eq(SclFile.class), keyCaptor.capture());
+        verify(entityManager).getReference(eq(SclFile.class), keyCaptor.capture());
         var key = keyCaptor.getValue();
-        assertEquals(sclFileId, key.id);
-        assertEquals((short) 2, key.majorVersion);
-        assertEquals((short) 5, key.minorVersion);
-        assertEquals((short) 7, key.patchVersion);
+        assertEquals(sclFileId, key.getId());
+        assertEquals((short) 2, key.getMajorVersion());
+        assertEquals((short) 5, key.getMinorVersion());
+        assertEquals((short) 7, key.getPatchVersion());
     }
 
     // ---- findAllLatest -----------------------------------------------------
@@ -94,7 +91,7 @@ class HistorizedSclFileRepositoryTest {
     @Test
     void findAllLatest_WhenCalled_ThenReturnsQueryResults() {
         var entry = new HistorizedSclFile();
-        when(session.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of(entry));
 
         var result = repository.findAllLatest();
@@ -106,13 +103,13 @@ class HistorizedSclFileRepositoryTest {
 
     @Test
     void findAllLatest_WhenCalled_ThenQueryContainsMaxChangedAtSubquery() {
-        when(session.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of());
 
         repository.findAllLatest();
 
         var captor = ArgumentCaptor.forClass(String.class);
-        verify(session).createQuery(captor.capture(), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(captor.capture(), eq(HistorizedSclFile.class));
         var hql = captor.getValue();
         assertTrue(hql.contains("from HistorizedSclFile r"), "Query should select HistorizedSclFile");
         assertTrue(hql.contains("max(r2.changedAt)"), "Query should use max(changedAt) for latest");
@@ -122,13 +119,13 @@ class HistorizedSclFileRepositoryTest {
 
     @Test
     void searchLatest_WhenNoFiltersProvided_ThenOnlyBaseQueryIsBuilt() {
-        when(session.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of());
 
         repository.searchLatest(null, null, null, null, null, null);
 
         var captor = ArgumentCaptor.forClass(String.class);
-        verify(session).createQuery(captor.capture(), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(captor.capture(), eq(HistorizedSclFile.class));
         var hql = captor.getValue();
         assertFalse(hql.contains(":type"), "No type filter expected");
         assertFalse(hql.contains(":name"), "No name filter expected");
@@ -140,13 +137,13 @@ class HistorizedSclFileRepositoryTest {
 
     @Test
     void searchLatest_WhenBlankFiltersProvided_ThenNoFiltersApplied() {
-        when(session.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of());
 
         repository.searchLatest("  ", "  ", "  ", "  ", null, null);
 
         var captor = ArgumentCaptor.forClass(String.class);
-        verify(session).createQuery(captor.capture(), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(captor.capture(), eq(HistorizedSclFile.class));
         var hql = captor.getValue();
         assertFalse(hql.contains(":type"));
         assertFalse(hql.contains(":name"));
@@ -156,28 +153,26 @@ class HistorizedSclFileRepositoryTest {
 
     @Test
     void searchLatest_WhenTypeFilterProvided_ThenTypeConditionIsAdded() {
-        when(session.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
-        when(query.setParameter(anyString(), any())).thenReturn(query);
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of());
 
         repository.searchLatest("SCD", null, null, null, null, null);
 
         var captor = ArgumentCaptor.forClass(String.class);
-        verify(session).createQuery(captor.capture(), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(captor.capture(), eq(HistorizedSclFile.class));
         assertTrue(captor.getValue().contains("r.sclFile.type = :type"));
         verify(query).setParameter("type", "SCD");
     }
 
     @Test
     void searchLatest_WhenNameFilterProvided_ThenNameConditionIsAddedWithLowercase() {
-        when(session.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
-        when(query.setParameter(anyString(), any())).thenReturn(query);
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of());
 
         repository.searchLatest(null, "Substation", null, null, null, null);
 
         var captor = ArgumentCaptor.forClass(String.class);
-        verify(session).createQuery(captor.capture(), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(captor.capture(), eq(HistorizedSclFile.class));
         assertTrue(captor.getValue().contains("lower(r.sclFile.name) like :name"));
         verify(query).setParameter("name", "%substation%");
     }
@@ -185,43 +180,40 @@ class HistorizedSclFileRepositoryTest {
     @Test
     void searchLatest_WhenLocationIdFilterProvided_ThenLocationConditionIsAdded() {
         var locationId = UUID.randomUUID();
-        when(session.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
-        when(query.setParameter(anyString(), any())).thenReturn(query);
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of());
 
         repository.searchLatest(null, null, locationId.toString(), null, null, null);
 
         var captor = ArgumentCaptor.forClass(String.class);
-        verify(session).createQuery(captor.capture(), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(captor.capture(), eq(HistorizedSclFile.class));
         assertTrue(captor.getValue().contains("r.location.id = :locationId"));
         verify(query).setParameter("locationId", locationId);
     }
 
     @Test
     void searchLatest_WhenAuthorFilterProvided_ThenAuthorConditionIsAddedWithLowercase() {
-        when(session.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
-        when(query.setParameter(anyString(), any())).thenReturn(query);
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of());
 
         repository.searchLatest(null, null, null, "Alice", null, null);
 
         var captor = ArgumentCaptor.forClass(String.class);
-        verify(session).createQuery(captor.capture(), eq(HistorizedSclFile.class));
-        assertTrue(captor.getValue().contains("lower(r.author) like :author"));
+        verify(entityManager).createQuery(captor.capture(), eq(HistorizedSclFile.class));
+        assertTrue(captor.getValue().contains("lower(r.sclFile.createdBy) like :author"));
         verify(query).setParameter("author", "%alice%");
     }
 
     @Test
     void searchLatest_WhenFromFilterProvided_ThenFromConditionIsAdded() {
         var from = OffsetDateTime.now().minusDays(7);
-        when(session.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
-        when(query.setParameter(anyString(), any())).thenReturn(query);
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of());
 
         repository.searchLatest(null, null, null, null, from, null);
 
         var captor = ArgumentCaptor.forClass(String.class);
-        verify(session).createQuery(captor.capture(), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(captor.capture(), eq(HistorizedSclFile.class));
         assertTrue(captor.getValue().contains("r.changedAt >= :from"));
         verify(query).setParameter("from", from);
     }
@@ -229,14 +221,13 @@ class HistorizedSclFileRepositoryTest {
     @Test
     void searchLatest_WhenToFilterProvided_ThenToConditionIsAdded() {
         var to = OffsetDateTime.now();
-        when(session.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
-        when(query.setParameter(anyString(), any())).thenReturn(query);
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of());
 
         repository.searchLatest(null, null, null, null, null, to);
 
         var captor = ArgumentCaptor.forClass(String.class);
-        verify(session).createQuery(captor.capture(), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(captor.capture(), eq(HistorizedSclFile.class));
         assertTrue(captor.getValue().contains("r.changedAt <= :to"));
         verify(query).setParameter("to", to);
     }
@@ -246,14 +237,13 @@ class HistorizedSclFileRepositoryTest {
         var locationId = UUID.randomUUID();
         var from = OffsetDateTime.now().minusDays(7);
         var to = OffsetDateTime.now();
-        when(session.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
-        when(query.setParameter(anyString(), any())).thenReturn(query);
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of());
 
         repository.searchLatest("SCD", "sub", locationId.toString(), "alice", from, to);
 
         var captor = ArgumentCaptor.forClass(String.class);
-        verify(session).createQuery(captor.capture(), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(captor.capture(), eq(HistorizedSclFile.class));
         var hql = captor.getValue();
         assertTrue(hql.contains(":type"));
         assertTrue(hql.contains(":name"));
@@ -265,91 +255,133 @@ class HistorizedSclFileRepositoryTest {
 
     @Test
     void searchLatest_WhenCalled_ThenQueryEndsWithOrderByName() {
-        when(session.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of());
 
         repository.searchLatest(null, null, null, null, null, null);
 
         var captor = ArgumentCaptor.forClass(String.class);
-        verify(session).createQuery(captor.capture(), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(captor.capture(), eq(HistorizedSclFile.class));
         assertTrue(captor.getValue().trim().endsWith("order by r.sclFile.name"));
     }
 
-    // ---- delegation methods ------------------------------------------------
-
     @Test
-    void findAllBySclFileId_WhenCalled_ThenDelegatesToPanacheListWithCorrectQuery() {
+    void findAllBySclFileId_WhenCalled_ThenUsesTypedQueryWithFetches() {
         var sclFileId = UUID.randomUUID();
         var entry = new HistorizedSclFile();
-        doReturn(List.of(entry)).when(repository).list(anyString(), eq(sclFileId));
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
+        when(query.getResultList()).thenReturn(List.of(entry));
 
         var result = repository.findAllBySclFileId(sclFileId);
 
         assertEquals(1, result.size());
         assertSame(entry, result.get(0));
-        verify(repository).list(contains("sclFile.id.id = ?1"), eq(sclFileId));
+        verify(entityManager).createQuery(contains("sclFile.id.id = ?1"), eq(HistorizedSclFile.class));
+        verify(query).setParameter(1, sclFileId);
     }
 
     @Test
-    @SuppressWarnings("unchecked")
-    void findLatestBySclFileId_WhenCalled_ThenDelegatesToPanacheFindWithCorrectQuery() {
+    void findLatestBySclFileId_WhenCalled_ThenUsesTypedQueryWithFetches() {
         var sclFileId = UUID.randomUUID();
-        var panacheQuery = mock(io.quarkus.hibernate.panache.blocking.PanacheBlockingQuery.class);
         var entry = new HistorizedSclFile();
-        doReturn(panacheQuery).when(repository).find(anyString(), eq(sclFileId));
-        when(panacheQuery.firstResultOptional()).thenReturn(Optional.of(entry));
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
+        when(query.getResultList()).thenReturn(List.of(entry));
 
         var result = repository.findLatestBySclFileId(sclFileId);
 
         assertTrue(result.isPresent());
         assertSame(entry, result.get());
+        verify(entityManager).createQuery(contains("sclFile.id.id = ?1"), eq(HistorizedSclFile.class));
+        verify(query).setParameter(1, sclFileId);
+        verify(query).setMaxResults(1);
     }
 
     @Test
-    void countBySclFileId_WhenCalled_ThenDelegatesToPanacheCount() {
+    void countBySclFileId_WhenCalled_ThenUsesTypedCount() {
         var sclFileId = UUID.randomUUID();
-        doReturn(3L).when(repository).count(anyString(), eq(sclFileId));
+        when(entityManager.createQuery("select count(r) from HistorizedSclFile r where r.sclFile.id.id = ?1", Long.class))
+                .thenReturn(countQuery);
+        when(countQuery.getSingleResult()).thenReturn(3L);
 
         var result = repository.countBySclFileId(sclFileId);
 
         assertEquals(3L, result);
+        verify(countQuery).setParameter(1, sclFileId);
     }
 
     @Test
-    void assignToLocation_WhenCalled_ThenDelegatesToPanacheUpdate() {
+    void markArchived_WhenCalled_ThenBindsSclFileIdAndVersionComponents() {
+        var sclFileId = UUID.randomUUID();
+        when(entityManager.createQuery(
+                "update HistorizedSclFile set archived = true where sclFile.id.id = ?1 " +
+                        "and sclFile.id.majorVersion = ?2 and sclFile.id.minorVersion = ?3 " +
+                        "and sclFile.id.patchVersion = ?4"))
+                .thenReturn(mutationQuery);
+        when(mutationQuery.executeUpdate()).thenReturn(2);
+
+        assertEquals(2L, repository.markArchived(sclFileId, new Version(2, 3, 4)));
+
+        verify(mutationQuery).setParameter(1, sclFileId);
+        verify(mutationQuery).setParameter(2, 2);
+        verify(mutationQuery).setParameter(3, 3);
+        verify(mutationQuery).setParameter(4, 4);
+        verify(mutationQuery).executeUpdate();
+    }
+
+    @Test
+    void assignToLocation_WhenCalled_ThenExecutesBulkUpdate() {
         var sclFileId = UUID.randomUUID();
         var location = new Location();
-        location.id = UUID.randomUUID();
-        doReturn(1L).when(repository).update(anyString(), eq(location), eq(sclFileId));
+        location.setId(UUID.randomUUID());
+        when(entityManager.createQuery("update HistorizedSclFile set location = ?1 where sclFile.id.id = ?2"))
+                .thenReturn(mutationQuery);
 
         repository.assignToLocation(sclFileId, location);
 
-        verify(repository).update(contains("location = ?1"), eq(location), eq(sclFileId));
+        verify(mutationQuery).setParameter(1, location);
+        verify(mutationQuery).setParameter(2, sclFileId);
+        verify(mutationQuery).executeUpdate();
     }
 
     @Test
-    void unassignFromLocation_WhenCalled_ThenDelegatesToPanacheUpdate() {
+    void unassignFromLocation_WhenCalled_ThenExecutesBulkUpdate() {
         var sclFileId = UUID.randomUUID();
         var locationId = UUID.randomUUID();
-        doReturn(1L).when(repository).update(anyString(), eq(sclFileId), eq(locationId));
+        when(entityManager.createQuery("update HistorizedSclFile set location = null where sclFile.id.id = ?1 and location.id = ?2"))
+                .thenReturn(mutationQuery);
 
         repository.unassignFromLocation(sclFileId, locationId);
 
-        verify(repository).update(contains("location = null"), eq(sclFileId), eq(locationId));
+        verify(mutationQuery).setParameter(1, sclFileId);
+        verify(mutationQuery).setParameter(2, locationId);
+        verify(mutationQuery).executeUpdate();
     }
 
     @Test
-    @SuppressWarnings("unchecked")
-    void findBySclFileIdAndVersion_WhenCalled_ThenDelegatesToPanacheFindWithVersionComponents() {
+    void findBySclFileIdAndVersion_WhenCalled_ThenBindsVersionComponents() {
         var sclFileId = UUID.randomUUID();
         var version = "2.3.4";
-        var panacheQuery = mock(io.quarkus.hibernate.panache.blocking.PanacheBlockingQuery.class);
-        when(panacheQuery.firstResultOptional()).thenReturn(Optional.empty());
-        doReturn(panacheQuery).when(repository).find(anyString(),
-                eq(sclFileId), eq((short) 2), eq((short) 3), eq((short) 4));
+        when(entityManager.createQuery(anyString(), eq(HistorizedSclFile.class))).thenReturn(query);
+        when(query.getResultList()).thenReturn(List.of());
 
         var result = repository.findBySclFileIdAndVersion(sclFileId, version);
 
         assertFalse(result.isPresent());
+        verify(entityManager).createQuery(contains("sclFile.id.id = ?1"), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(contains("sclFile.id.majorVersion = ?2"), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(contains("sclFile.id.minorVersion = ?3"), eq(HistorizedSclFile.class));
+        verify(entityManager).createQuery(contains("sclFile.id.patchVersion = ?4"), eq(HistorizedSclFile.class));
+        verify(query).setParameter(1, sclFileId);
+        verify(query).setParameter(2, 2);
+        verify(query).setParameter(3, 3);
+        verify(query).setParameter(4, 4);
+        verify(query).setMaxResults(1);
+    }
+
+    @Test
+    void searchLatest_WhenInvalidLocationIdProvided_ThenFailsBeforeQuery() {
+        assertThrows(IllegalArgumentException.class,
+                () -> repository.searchLatest(null, null, "invalid", null, null, null));
+        verifyNoInteractions(entityManager);
     }
 }

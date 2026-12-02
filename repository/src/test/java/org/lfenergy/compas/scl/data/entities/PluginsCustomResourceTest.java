@@ -14,16 +14,16 @@ class PluginsCustomResourceTest {
 
     private PluginsCustomResource buildEntity(UUID id) {
         var entity = new PluginsCustomResource();
-        entity.id = id;
-        entity.type = "SCD";
-        entity.tenant = "default";
-        entity.name = "test-plugin";
-        entity.description = "A test plugin resource";
-        entity.contentType = "application/xml";
-        entity.content = "<plugin/>";
-        entity.version = "1.0.0";
-        entity.dataCompatibilityVersion = "1.0";
-        entity.uploadedAt = OffsetDateTime.now();
+        entity.setId(id);
+        entity.setType("SCD");
+        entity.setTenant("default");
+        entity.setName("test-plugin");
+        entity.setDescription("A test plugin resource");
+        entity.setContentType("application/xml");
+        entity.setContent("<plugin/>");
+        entity.setVersion("1.0.0");
+        entity.setDataCompatibilityVersion("1.0");
+        entity.setUploadedAt(OffsetDateTime.now());
         return entity;
     }
 
@@ -32,7 +32,7 @@ class PluginsCustomResourceTest {
     @Test
     void newEntity_ThenTenantDefaultsToDefault() {
         var entity = new PluginsCustomResource();
-        assertEquals("default", entity.tenant);
+        assertEquals("default", entity.getTenant());
     }
 
     // ---- equals() ----------------------------------------------------------
@@ -61,10 +61,10 @@ class PluginsCustomResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.uploadedAt = now;
+        a.setUploadedAt(now);
 
         var b = buildEntity(id);
-        b.uploadedAt = now;
+        b.setUploadedAt(now);
 
         assertEquals(a, b);
     }
@@ -74,10 +74,10 @@ class PluginsCustomResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(UUID.randomUUID());
-        a.uploadedAt = now;
+        a.setUploadedAt(now);
 
         var b = buildEntity(UUID.randomUUID());
-        b.uploadedAt = now;
+        b.setUploadedAt(now);
 
         assertNotEquals(a, b);
     }
@@ -88,11 +88,11 @@ class PluginsCustomResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.uploadedAt = now;
+        a.setUploadedAt(now);
 
         var b = buildEntity(id);
-        b.type = "ICD";
-        b.uploadedAt = now;
+        b.setType("ICD");
+        b.setUploadedAt(now);
 
         assertNotEquals(a, b);
     }
@@ -103,11 +103,11 @@ class PluginsCustomResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.uploadedAt = now;
+        a.setUploadedAt(now);
 
         var b = buildEntity(id);
-        b.tenant = "other-tenant";
-        b.uploadedAt = now;
+        b.setTenant("other-tenant");
+        b.setUploadedAt(now);
 
         assertNotEquals(a, b);
     }
@@ -118,11 +118,11 @@ class PluginsCustomResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.uploadedAt = now;
+        a.setUploadedAt(now);
 
         var b = buildEntity(id);
-        b.name = "other-plugin";
-        b.uploadedAt = now;
+        b.setName("other-plugin");
+        b.setUploadedAt(now);
 
         assertNotEquals(a, b);
     }
@@ -133,11 +133,11 @@ class PluginsCustomResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.uploadedAt = now;
+        a.setUploadedAt(now);
 
         var b = buildEntity(id);
-        b.content = "<other/>";
-        b.uploadedAt = now;
+        b.setContent("<other/>");
+        b.setUploadedAt(now);
 
         assertNotEquals(a, b);
     }
@@ -148,11 +148,11 @@ class PluginsCustomResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.uploadedAt = now;
+        a.setUploadedAt(now);
 
         var b = buildEntity(id);
-        b.version = "2.0.0";
-        b.uploadedAt = now;
+        b.setVersion("2.0.0");
+        b.setUploadedAt(now);
 
         assertNotEquals(a, b);
     }
@@ -163,11 +163,11 @@ class PluginsCustomResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.uploadedAt = now;
+        a.setUploadedAt(now);
 
         var b = buildEntity(id);
-        b.dataCompatibilityVersion = "2.0";
-        b.uploadedAt = now;
+        b.setDataCompatibilityVersion("2.0");
+        b.setUploadedAt(now);
 
         assertNotEquals(a, b);
     }
@@ -178,11 +178,11 @@ class PluginsCustomResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.uploadedAt = now;
+        a.setUploadedAt(now);
 
         var b = buildEntity(id);
-        b.description = "different description";
-        b.uploadedAt = now;
+        b.setDescription("different description");
+        b.setUploadedAt(now);
 
         assertNotEquals(a, b);
     }
@@ -193,11 +193,11 @@ class PluginsCustomResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.uploadedAt = now;
+        a.setUploadedAt(now);
 
         var b = buildEntity(id);
-        b.contentType = "application/json";
-        b.uploadedAt = now;
+        b.setContentType("application/json");
+        b.setUploadedAt(now);
 
         assertNotEquals(a, b);
     }
@@ -210,10 +210,10 @@ class PluginsCustomResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(id);
-        a.uploadedAt = now;
+        a.setUploadedAt(now);
 
         var b = buildEntity(id);
-        b.uploadedAt = now;
+        b.setUploadedAt(now);
 
         assertEquals(a.hashCode(), b.hashCode());
     }
@@ -223,10 +223,10 @@ class PluginsCustomResourceTest {
         var now = OffsetDateTime.now();
 
         var a = buildEntity(UUID.randomUUID());
-        a.uploadedAt = now;
+        a.setUploadedAt(now);
 
         var b = buildEntity(UUID.randomUUID());
-        b.uploadedAt = now;
+        b.setUploadedAt(now);
 
         assertNotEquals(a.hashCode(), b.hashCode());
     }

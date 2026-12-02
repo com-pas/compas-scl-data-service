@@ -14,22 +14,22 @@ class SclFileTest {
 
     private SclFileId buildFileId(UUID id, short major, short minor, short patch) {
         var fileId = new SclFileId();
-        fileId.id = id;
-        fileId.majorVersion = major;
-        fileId.minorVersion = minor;
-        fileId.patchVersion = patch;
+        fileId.setId(id);
+        fileId.setMajorVersion(major);
+        fileId.setMinorVersion(minor);
+        fileId.setPatchVersion(patch);
         return fileId;
     }
 
     private SclFile buildSclFile(SclFileId id, String name, String type,
                                   boolean isDeleted, String createdBy) {
         var f = new SclFile();
-        f.id = id;
-        f.name = name;
-        f.type = type;
-        f.isDeleted = isDeleted;
-        f.createdBy = createdBy;
-        f.creationDate = LocalDateTime.now();
+        f.setId(id);
+        f.setName(name);
+        f.setType(type);
+        f.setDeleted(isDeleted);
+        f.setCreatedBy(createdBy);
+        f.setCreationDate(LocalDateTime.now());
         return f;
     }
 

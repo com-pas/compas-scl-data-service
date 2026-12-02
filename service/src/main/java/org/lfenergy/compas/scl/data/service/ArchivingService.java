@@ -20,6 +20,7 @@ import org.lfenergy.compas.scl.data.rest.api.archive.ResourceTag;
 
 import java.io.File;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -53,24 +54,24 @@ public class ArchivingService {
         if (sclFileOptional.isEmpty()) {
             throw new CompasNoDataFoundException("Resource " + id + " not found");
         }
-        if (sclFileOptional.get().location == null) {
+        if (sclFileOptional.get().getLocation() == null) {
             throw new CompasSclDataServiceException(INVALID_INPUT_ERROR_CODE,
                     "Resource " + id + " has no location assigned");
         }
 
         var sclFile = sclFileOptional.get();
         var entity = new org.lfenergy.compas.scl.data.entities.ArchivedResource();
-        entity.resourceId = id;
-        entity.name = filename != null && !filename.isBlank() ? filename : sclFile.sclFile.name;
-        entity.version = version;
-        entity.locationId = sclFile.location != null ? sclFile.location.id.toString() : null;
-        entity.location = sclFile.location != null ? sclFile.location.key : null;
-        entity.author = author;
-        entity.approver = approver;
-        entity.type = sclFile.sclFile.type;
-        entity.contentType = contentType;
-        entity.modifiedAt = sclFile.changedAt;
-        entity.archivedAt = OffsetDateTime.now();
+        entity.setResourceId(id);
+        entity.setName(filename != null && !filename.isBlank() ? filename : sclFile.getSclFile().getName());
+        entity.setVersion(version);
+        entity.setLocationId(sclFile.getLocation() != null ? sclFile.getLocation().getId().toString() : null);
+        entity.setLocation(sclFile.getLocation() != null ? sclFile.getLocation().getKey() : null);
+        entity.setAuthor(author);
+        entity.setApprover(approver);
+        entity.setType(sclFile.getSclFile().getType());
+        entity.setContentType(contentType);
+        entity.setModifiedAt(sclFile.getChangedAt());
+        entity.setArchivedAt(OffsetDateTime.now(ZoneId.systemDefault()));
 
         archiveRepository.persist(entity);
         return toDto(entity);
@@ -87,7 +88,7 @@ public class ArchivingService {
         if (sclFileOptional.isEmpty()) {
             throw new CompasNoDataFoundException("Resource " + id + " not found");
         }
-        if (sclFileOptional.get().location == null) {
+        if (sclFileOptional.get().getLocation() == null) {
             throw new CompasSclDataServiceException(INVALID_INPUT_ERROR_CODE,
                     "Resource " + id + " has no location assigned");
         }
@@ -99,22 +100,20 @@ public class ArchivingService {
         var sclFile = sclFileOptional.get();
         // Mark the referenced resource entry as archived
         var v = new Version(version);
-        historizedSclFileRepository.update(
-            "archived = true where sclFile.id.id = ?1 and sclFile.id.majorVersion = ?2 and sclFile.id.minorVersion = ?3 and sclFile.id.patchVersion = ?4",
-            id, (short) v.getMajorVersion(), (short) v.getMinorVersion(), (short) v.getPatchVersion());
+        historizedSclFileRepository.markArchived(id, v);
 
         // FIXME: storing the SCL content in the archive as well, to be able to restore it later if needed
         var archivedResource = new org.lfenergy.compas.scl.data.entities.ArchivedResource();
-        archivedResource.resourceId = id;
-        archivedResource.name = sclFile.sclFile.name;
-        archivedResource.version = version;
-        archivedResource.locationId = sclFile.location != null ? sclFile.location.id.toString() : null;
-        archivedResource.location = sclFile.location != null ? sclFile.location.key : null;
-        archivedResource.author = sclFile.sclFile.createdBy;
-        archivedResource.type = sclFile.sclFile.type;
-        archivedResource.contentType = sclFile.sclFile.type;
-        archivedResource.modifiedAt = sclFile.changedAt;
-        archivedResource.archivedAt = OffsetDateTime.now();
+        archivedResource.setResourceId(id);
+        archivedResource.setName(sclFile.getSclFile().getName());
+        archivedResource.setVersion(version);
+        archivedResource.setLocationId(sclFile.getLocation() != null ? sclFile.getLocation().getId().toString() : null);
+        archivedResource.setLocation(sclFile.getLocation() != null ? sclFile.getLocation().getKey() : null);
+        archivedResource.setAuthor(sclFile.getSclFile().getCreatedBy());
+        archivedResource.setType(sclFile.getSclFile().getType());
+        archivedResource.setContentType(sclFile.getSclFile().getType());
+        archivedResource.setModifiedAt(sclFile.getChangedAt());
+        archivedResource.setArchivedAt(OffsetDateTime.now(ZoneId.systemDefault()));
 
         archiveRepository.persist(archivedResource);
         return toDto(archivedResource);
@@ -151,37 +150,37 @@ public class ArchivingService {
 
     private ArchivedResource toDto(org.lfenergy.compas.scl.data.entities.ArchivedResource entity) {
         return new ArchivedResource()
-            .uuid(entity.resourceId != null ? entity.resourceId.toString() : entity.id.toString())
-            .location(entity.location)
-            .name(entity.name)
-            .note(entity.note)
-            .author(entity.author)
-            .approver(entity.approver)
-            .type(entity.type)
-            .contentType(entity.contentType)
-            .voltage(entity.voltage)
-            .version(entity.version)
-            .modifiedAt(entity.modifiedAt)
-            .archivedAt(entity.archivedAt)
-            .fields(toResourceTagDtos(entity.fields));
+            .uuid(entity.getResourceId() != null ? entity.getResourceId().toString() : entity.getId().toString())
+            .location(entity.getLocation())
+            .name(entity.getName())
+            .note(entity.getNote())
+            .author(entity.getAuthor())
+            .approver(entity.getApprover())
+            .type(entity.getType())
+            .contentType(entity.getContentType())
+            .voltage(entity.getVoltage())
+            .version(entity.getVersion())
+            .modifiedAt(entity.getModifiedAt())
+            .archivedAt(entity.getArchivedAt())
+            .fields(toResourceTagDtos(entity.getFields()));
     }
 
     private ArchivedResourceVersion toVersionDto(org.lfenergy.compas.scl.data.entities.ArchivedResource entity) {
         return new ArchivedResourceVersion()
-            .uuid(entity.resourceId != null ? entity.resourceId.toString() : entity.id.toString())
-            .location(entity.location)
-            .name(entity.name)
-            .note(entity.note)
-            .author(entity.author)
-            .approver(entity.approver)
-            .type(entity.type)
-            .contentType(entity.contentType)
-            .voltage(entity.voltage)
-            .version(entity.version)
-            .modifiedAt(entity.modifiedAt)
-            .archivedAt(entity.archivedAt)
-            .fields(toResourceTagDtos(entity.fields))
-            .comment(entity.archivingComment);
+            .uuid(entity.getResourceId() != null ? entity.getResourceId().toString() : entity.getId().toString())
+            .location(entity.getLocation())
+            .name(entity.getName())
+            .note(entity.getNote())
+            .author(entity.getAuthor())
+            .approver(entity.getApprover())
+            .type(entity.getType())
+            .contentType(entity.getContentType())
+            .voltage(entity.getVoltage())
+            .version(entity.getVersion())
+            .modifiedAt(entity.getModifiedAt())
+            .archivedAt(entity.getArchivedAt())
+            .fields(toResourceTagDtos(entity.getFields()))
+            .comment(entity.getArchivingComment());
     }
 
     private List<ResourceTag> toResourceTagDtos(
@@ -190,7 +189,7 @@ public class ArchivingService {
             return new ArrayList<>();
         }
         return tags.stream()
-            .map(t -> new ResourceTag().key(t.key).value(t.value))
+            .map(t -> new ResourceTag().key(t.getKey()).value(t.getValue()))
             .toList();
     }
 }

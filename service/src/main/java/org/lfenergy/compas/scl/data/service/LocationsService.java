@@ -43,9 +43,9 @@ public class LocationsService {
                 "Duplicate location key or name: " + locationDto.getKey());
         }
         var entity = new org.lfenergy.compas.scl.data.entities.Location();
-        entity.key = locationDto.getKey();
-        entity.name = locationDto.getName();
-        entity.description = locationDto.getDescription();
+        entity.setKey(locationDto.getKey());
+        entity.setName(locationDto.getName());
+        entity.setDescription(locationDto.getDescription());
         locationRepository.persist(entity);
         return toDto(entity);
     }
@@ -60,9 +60,9 @@ public class LocationsService {
             throw new CompasSclDataServiceException(CREATION_ERROR_CODE,
                     "Duplicate location key or name");
         }
-        entity.key = locationDto.getKey();
-        entity.name = locationDto.getName();
-        entity.description = locationDto.getDescription();
+        entity.setKey(locationDto.getKey());
+        entity.setName(locationDto.getName());
+        entity.setDescription(locationDto.getDescription());
         locationRepository.persist(entity);
         return toDto(entity);
     }
@@ -72,9 +72,9 @@ public class LocationsService {
         var entity = locationRepository.findByIdOptional(locationId)
             .orElseThrow(() -> new CompasNoDataFoundException(
                 ERR_MSG_LOCATION_NOT_FOUND + locationId));
-        if (entity.assignedResources > 0) {
+        if (entity.getAssignedResources() > 0) {
             throw new CompasAssignedLocationException(
-                "Deletion not allowed, location " + locationId + " has " + entity.assignedResources + " assigned resources");
+                "Deletion not allowed, location " + locationId + " has " + entity.getAssignedResources() + " assigned resources");
         }
         locationRepository.delete(entity);
     }
@@ -126,10 +126,10 @@ public class LocationsService {
 
     private Location toDto(org.lfenergy.compas.scl.data.entities.Location entity) {
         return new Location()
-            .uuid(entity.id.toString())
-            .key(entity.key)
-            .name(entity.name)
-            .description(entity.description)
-            .assignedResources(entity.assignedResources);
+            .uuid(entity.getId().toString())
+            .key(entity.getKey())
+            .name(entity.getName())
+            .description(entity.getDescription())
+            .assignedResources(entity.getAssignedResources());
     }
 }
