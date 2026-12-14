@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lfenergy.compas.scl.data.entities;
 
-import io.quarkus.hibernate.panache.PanacheEntityBase;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -16,23 +15,63 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "location")
-public class Location extends PanacheEntityBase {
+public class Location {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    public UUID id;
+    private UUID id;
 
     @Column(nullable = false, unique = true)
-    public String key;
+    private String key;
 
     @Column(nullable = false)
-    public String name;
+    private String name;
 
     @Column(columnDefinition = "text")
-    public String description;
+    private String description;
 
     @Column(name = "assigned_resources", nullable = false, columnDefinition = "int default 0")
-    public int assignedResources;
+    private int assignedResources;
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public String getKey() {
+        return key;
+    }
+
+    public void setKey(String key) {
+        this.key = key;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public int getAssignedResources() {
+        return assignedResources;
+    }
+
+    public void setAssignedResources(int assignedResources) {
+        this.assignedResources = assignedResources;
+    }
 
     @Override
     public boolean equals(Object o) {

@@ -71,3 +71,6 @@ jacoco.exec
 
 # OpenAPI generator specific
 api/.openapi-generator/
+
+# SQLite database files
+*.db

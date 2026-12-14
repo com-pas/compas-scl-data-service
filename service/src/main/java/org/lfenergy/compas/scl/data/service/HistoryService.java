@@ -50,7 +50,7 @@ public class HistoryService {
             .orElseThrow(() -> new CompasNoDataFoundException(
                 "No referenced resource for resource " + id + " version " + version));
 
-        var sclType = entry.sclFile.type.toUpperCase();
+        var sclType = entry.getSclFile().getType().toUpperCase();
         var sclContent = compasSclDataRepository.findByUUID(sclType, id, new Version(version));
 
         try {
@@ -120,29 +120,29 @@ public class HistoryService {
 
     private DataResourceVersion toDataResourceVersion(org.lfenergy.compas.scl.data.entities.HistorizedSclFile entry) {
         return new DataResourceVersion()
-            .uuid(entry.sclFile.id.id)
-            .name(entry.sclFile.name)
-            .author(entry.sclFile.createdBy)
-            .type(entry.sclFile.type)
-            .changedAt(entry.changedAt)
-            .version(entry.sclFile.id.version())
-            .available(entry.available)
-            .deleted(entry.sclFile.isDeleted)
-            .location(entry.location != null ? entry.location.id.toString() : null)
-            .comment(entry.comment)
-            .archived(entry.archived);
+            .uuid(entry.getSclFile().getId().getId())
+            .name(entry.getSclFile().getName())
+            .author(entry.getSclFile().getCreatedBy())
+            .type(entry.getSclFile().getType())
+            .changedAt(entry.getChangedAt())
+            .version(entry.getSclFile().getId().version())
+            .available(entry.isAvailable())
+            .deleted(entry.getSclFile().isDeleted())
+            .location(entry.getLocation() != null ? entry.getLocation().getId().toString() : null)
+            .comment(entry.getComment())
+            .archived(entry.isArchived());
     }
 
     private DataResource toDataResource(org.lfenergy.compas.scl.data.entities.HistorizedSclFile entry) {
         return new DataResource()
-            .uuid(entry.sclFile.id.id)
-            .name(entry.sclFile.name)
-            .author(entry.sclFile.createdBy)
-            .type(entry.sclFile.type)
-            .changedAt(entry.changedAt)
-            .version(entry.sclFile.id.version())
-            .available(entry.available)
-            .deleted(entry.sclFile.isDeleted)
-            .location(entry.location != null ? entry.location.id.toString() : null);
+            .uuid(entry.getSclFile().getId().getId())
+            .name(entry.getSclFile().getName())
+            .author(entry.getSclFile().getCreatedBy())
+            .type(entry.getSclFile().getType())
+            .changedAt(entry.getChangedAt())
+            .version(entry.getSclFile().getId().version())
+            .available(entry.isAvailable())
+            .deleted(entry.getSclFile().isDeleted())
+            .location(entry.getLocation() != null ? entry.getLocation().getId().toString() : null);
     }
 }

@@ -41,22 +41,22 @@ class CompasPluginsResourceGetDataTest {
     void getDataById_WhenCalledWithValidUUID_ThenReturnsResource() {
 
         var resource = createTestResource();
-        when(compasPluginsResourceService.findById(resource.id))
+        when(compasPluginsResourceService.findById(resource.getId()))
                 .thenReturn(resource);
 
         given()
         .when()
-            .get("/{id}", resource.id)
+            .get("/{id}", resource.getId())
         .then()
             .statusCode(200)
-            .body("id", equalTo(resource.id.toString()))
-            .body("type", equalTo(resource.type))
-            .body("tenant", equalTo(resource.tenant))
-            .body("name", equalTo(resource.name))
-            .body("description", equalTo(resource.description))
-            .body("contentType", equalTo(resource.contentType))
-            .body("version", equalTo(resource.version))
-            .body("dataCompatibilityVersion", equalTo(resource.dataCompatibilityVersion))
+            .body("id", equalTo(resource.getId().toString()))
+            .body("type", equalTo(resource.getType()))
+            .body("tenant", equalTo(resource.getTenant()))
+            .body("name", equalTo(resource.getName()))
+            .body("description", equalTo(resource.getDescription()))
+            .body("contentType", equalTo(resource.getContentType()))
+            .body("version", equalTo(resource.getVersion()))
+            .body("dataCompatibilityVersion", equalTo(resource.getDataCompatibilityVersion()))
             .body("uploadedAt", not(empty()));
     }
 
@@ -79,27 +79,27 @@ class CompasPluginsResourceGetDataTest {
 
         var resource = createTestResource();
         var secondResource = createTestResource();
-        secondResource.name = "another-resource";
-        when(compasPluginsResourceService.findLatestByType(resource.type))
+        secondResource.setName("another-resource");
+        when(compasPluginsResourceService.findLatestByType(resource.getType()))
                 .thenReturn(List.of(resource, secondResource));
 
         given()
         .when()
-            .get("/{dataType}/latest", resource.type)
+            .get("/{dataType}/latest", resource.getType())
         .then()
             .statusCode(200)
             .body("size()", equalTo(2))
-            .body("[0].id", equalTo(resource.id.toString()))
-            .body("[0].type", equalTo(resource.type))
-            .body("[0].tenant", equalTo(resource.tenant))
-            .body("[0].name", equalTo(resource.name))
-            .body("[0].description", equalTo(resource.description))
-            .body("[0].contentType", equalTo(resource.contentType))
-            .body("[0].version", equalTo(resource.version))
-            .body("[0].dataCompatibilityVersion", equalTo(resource.dataCompatibilityVersion))
+            .body("[0].id", equalTo(resource.getId().toString()))
+            .body("[0].type", equalTo(resource.getType()))
+            .body("[0].tenant", equalTo(resource.getTenant()))
+            .body("[0].name", equalTo(resource.getName()))
+            .body("[0].description", equalTo(resource.getDescription()))
+            .body("[0].contentType", equalTo(resource.getContentType()))
+            .body("[0].version", equalTo(resource.getVersion()))
+            .body("[0].dataCompatibilityVersion", equalTo(resource.getDataCompatibilityVersion()))
             .body("[0].uploadedAt", not(empty()))
-            .body("[1].id", equalTo(secondResource.id.toString()))
-            .body("[1].name", equalTo(secondResource.name));
+            .body("[1].id", equalTo(secondResource.getId().toString()))
+            .body("[1].name", equalTo(secondResource.getName()));
     }
 
     @Test
@@ -144,18 +144,18 @@ class CompasPluginsResourceGetDataTest {
     void getLatestDataByTypeAndName_WhenCalledWithValidArguments_ThenReturnsResource() {
 
         var resource = createTestResource();
-        when(compasPluginsResourceService.findLatestByTypeAndName(resource.type, resource.name))
+        when(compasPluginsResourceService.findLatestByTypeAndName(resource.getType(), resource.getName()))
                 .thenReturn(resource);
 
         given()
         .when()
-            .get("/{dataType}/{name}/latest", resource.type, resource.name)
+            .get("/{dataType}/{name}/latest", resource.getType(), resource.getName())
         .then()
             .statusCode(200)
-            .body("id", equalTo(resource.id.toString()))
-            .body("type", equalTo(resource.type))
-            .body("name", equalTo(resource.name))
-            .body("version", equalTo(resource.version));
+            .body("id", equalTo(resource.getId().toString()))
+            .body("type", equalTo(resource.getType()))
+            .body("name", equalTo(resource.getName()))
+            .body("version", equalTo(resource.getVersion()));
     }
 
     @Test
@@ -179,7 +179,7 @@ class CompasPluginsResourceGetDataTest {
 
         given()
         .when()
-            .delete("/{dataType}/{name}", resource.type, resource.name)
+            .delete("/{dataType}/{name}", resource.getType(), resource.getName())
         .then()
             .statusCode(204);
     }
@@ -206,7 +206,7 @@ class CompasPluginsResourceGetDataTest {
 
         var resource1 = createTestResource();
         var resource2 = createTestResource();
-        resource2.name = "another-resource";
+        resource2.setName("another-resource");
 
         when(compasPluginsResourceService.list(eq(type), any(), any(), any(), eq(page), eq(size)))
                 .thenReturn(List.of(resource1, resource2));
@@ -224,10 +224,10 @@ class CompasPluginsResourceGetDataTest {
             .body("totalElements", equalTo(2))
             .body("totalPages", equalTo(1))
             .body("content", hasSize(2))
-            .body("content[0].id", equalTo(resource1.id.toString()))
-            .body("content[0].name", equalTo(resource1.name))
-            .body("content[1].id", equalTo(resource2.id.toString()))
-            .body("content[1].name", equalTo(resource2.name));
+            .body("content[0].id", equalTo(resource1.getId().toString()))
+            .body("content[0].name", equalTo(resource1.getName()))
+            .body("content[1].id", equalTo(resource2.getId().toString()))
+            .body("content[1].name", equalTo(resource2.getName()));
     }
 
     @Test
@@ -286,16 +286,16 @@ class CompasPluginsResourceGetDataTest {
 
     private PluginsCustomResource createTestResource() {
         var resource = new PluginsCustomResource();
-        resource.id = java.util.UUID.randomUUID();
-        resource.type = "xml";
-        resource.tenant = "default";
-        resource.name = "xml-resource";
-        resource.description = "Description for XML resource";
-        resource.contentType = "application/xml";
-        resource.content = "<root>Test content</root>";
-        resource.version = "1.0.0";
-        resource.uploadedAt = OffsetDateTime.now();
-        resource.dataCompatibilityVersion = "1.1.0";
+        resource.setId(java.util.UUID.randomUUID());
+        resource.setType("xml");
+        resource.setTenant("default");
+        resource.setName("xml-resource");
+        resource.setDescription("Description for XML resource");
+        resource.setContentType("application/xml");
+        resource.setContent("<root>Test content</root>");
+        resource.setVersion("1.0.0");
+        resource.setUploadedAt(OffsetDateTime.now());
+        resource.setDataCompatibilityVersion("1.1.0");
         return resource;
     }
 }

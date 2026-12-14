@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lfenergy.compas.scl.data.entities;
 
-import io.quarkus.hibernate.panache.PanacheEntityBase;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -18,39 +17,119 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "plugins_custom_resource")
-public class PluginsCustomResource extends PanacheEntityBase {
+public class PluginsCustomResource {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    public UUID id;
+    private UUID id;
 
     @Column(nullable = false)
-    public String type;
+    private String type;
 
     @Column(nullable = false)
-    public String tenant = "default";
+    private String tenant = "default";
 
     @Column(nullable = false)
-    public String name;
+    private String name;
 
     @Column(columnDefinition = "text")
-    public String description;
+    private String description;
 
     @Column(name = "content_type", nullable = false, length = 50)
-    public String contentType;
+    private String contentType;
 
     @Column(nullable = false, columnDefinition = "text")
-    public String content;
+    private String content;
 
     @Column(name = "version", nullable = false, length = 50)
-    public String version;
+    private String version;
 
     @Column(name = "data_compatibility_version", nullable = false, length = 50)
-    public String dataCompatibilityVersion;
+    private String dataCompatibilityVersion;
 
     @Column(name = "uploaded_at", nullable = false)
     @CreationTimestamp
-    public OffsetDateTime uploadedAt;
+    private OffsetDateTime uploadedAt;
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getTenant() {
+        return tenant;
+    }
+
+    public void setTenant(String tenant) {
+        this.tenant = tenant;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getContentType() {
+        return contentType;
+    }
+
+    public void setContentType(String contentType) {
+        this.contentType = contentType;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    public String getVersion() {
+        return version;
+    }
+
+    public void setVersion(String version) {
+        this.version = version;
+    }
+
+    public String getDataCompatibilityVersion() {
+        return dataCompatibilityVersion;
+    }
+
+    public void setDataCompatibilityVersion(String dataCompatibilityVersion) {
+        this.dataCompatibilityVersion = dataCompatibilityVersion;
+    }
+
+    public OffsetDateTime getUploadedAt() {
+        return uploadedAt;
+    }
+
+    public void setUploadedAt(OffsetDateTime uploadedAt) {
+        this.uploadedAt = uploadedAt;
+    }
 
     @Override
     public boolean equals(Object o) {

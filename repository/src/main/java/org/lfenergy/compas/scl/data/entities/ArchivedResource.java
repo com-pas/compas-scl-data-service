@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lfenergy.compas.scl.data.entities;
 
-import io.quarkus.hibernate.panache.PanacheEntityBase;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -23,60 +22,188 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "archived_resource")
-public class ArchivedResource extends PanacheEntityBase {
+public class ArchivedResource {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    public UUID id;
+    private UUID id;
 
     @Column(name = "resource_id")
-    public UUID resourceId;
+    private UUID resourceId;
 
     @Column(nullable = false)
-    public String name;
+    private String name;
 
     @Column(nullable = false, length = 50)
-    public String version;
+    private String version;
 
     @Column(name = "location_id")
-    public String locationId;
+    private String locationId;
 
     @Column
-    public String location;
+    private String location;
 
     @Column(columnDefinition = "text")
-    public String note;
+    private String note;
 
     @Column(nullable = false)
-    public String author;
+    private String author;
 
     @Column
-    public String approver;
+    private String approver;
 
     @Column(nullable = false, length = 50)
-    public String type;
+    private String type;
 
     @Column(name = "content_type", nullable = false, length = 50)
-    public String contentType;
+    private String contentType;
 
     @Column(length = 50)
-    public String voltage;
+    private String voltage;
 
     @Column(name = "modified_at", nullable = false)
-    public OffsetDateTime modifiedAt;
+    private OffsetDateTime modifiedAt;
 
     @Column(name = "archived_at", nullable = false)
-    public OffsetDateTime archivedAt;
+    private OffsetDateTime archivedAt;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
             name = "archived_resource_tag",
             joinColumns = @JoinColumn(name = "archived_resource_id")
     )
-    public List<ResourceTag> fields = new ArrayList<>();
+    private List<ResourceTag> fields = new ArrayList<>();
 
     @Column(name = "archiving_comment", columnDefinition = "text")
-    public String archivingComment;
+    private String archivingComment;
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public UUID getResourceId() {
+        return resourceId;
+    }
+
+    public void setResourceId(UUID resourceId) {
+        this.resourceId = resourceId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getVersion() {
+        return version;
+    }
+
+    public void setVersion(String version) {
+        this.version = version;
+    }
+
+    public String getLocationId() {
+        return locationId;
+    }
+
+    public void setLocationId(String locationId) {
+        this.locationId = locationId;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+
+    public String getApprover() {
+        return approver;
+    }
+
+    public void setApprover(String approver) {
+        this.approver = approver;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getContentType() {
+        return contentType;
+    }
+
+    public void setContentType(String contentType) {
+        this.contentType = contentType;
+    }
+
+    public String getVoltage() {
+        return voltage;
+    }
+
+    public void setVoltage(String voltage) {
+        this.voltage = voltage;
+    }
+
+    public OffsetDateTime getModifiedAt() {
+        return modifiedAt;
+    }
+
+    public void setModifiedAt(OffsetDateTime modifiedAt) {
+        this.modifiedAt = modifiedAt;
+    }
+
+    public OffsetDateTime getArchivedAt() {
+        return archivedAt;
+    }
+
+    public void setArchivedAt(OffsetDateTime archivedAt) {
+        this.archivedAt = archivedAt;
+    }
+
+    public List<ResourceTag> getFields() {
+        return fields;
+    }
+
+    public void setFields(List<ResourceTag> fields) {
+        this.fields = fields;
+    }
+
+    public String getArchivingComment() {
+        return archivingComment;
+    }
+
+    public void setArchivingComment(String archivingComment) {
+        this.archivingComment = archivingComment;
+    }
 
     @Override
     public boolean equals(Object o) {

@@ -123,12 +123,12 @@ public class CompasPluginsResource implements PluginsCustomResourcesApi {
                 dataCompatibilityVersion, description, version, nextVersionType));
 
         var response = new UploadDataResponse();
-        response.setId(entity.id);
-        response.setType(entity.type);
-        response.setTenant(entity.tenant);
-        response.setName(entity.name);
-        response.setVersion(entity.version);
-        response.setUploadedAt(toDate(entity.uploadedAt));
+        response.setId(entity.getId());
+        response.setType(entity.getType());
+        response.setTenant(entity.getTenant());
+        response.setName(entity.getName());
+        response.setVersion(entity.getVersion());
+        response.setUploadedAt(toDate(entity.getUploadedAt()));
         return response;
     }
 
@@ -141,21 +141,21 @@ public class CompasPluginsResource implements PluginsCustomResourcesApi {
     private DataEntryWithContent toDataEntryWithContent(PluginsCustomResource entity) {
         var entry = new DataEntryWithContent();
         mapCommonDataEntryFields(entry, entity);
-        entry.setContent(entity.content);
+        entry.setContent(entity.getContent());
         return entry;
     }
 
 
     private void mapCommonDataEntryFields(DataEntry entry, PluginsCustomResource entity) {
-        entry.setId(entity.id);
-        entry.setType(entity.type);
-        entry.setTenant(entity.tenant);
-        entry.setName(entity.name);
-        entry.setDescription(entity.description);
-        entry.setContentType(DataEntry.ContentTypeEnum.fromString(entity.contentType));
-        entry.setVersion(entity.version);
-        entry.setDataCompatibilityVersion(entity.dataCompatibilityVersion);
-        entry.setUploadedAt(toDate(entity.uploadedAt));
+        entry.setId(entity.getId());
+        entry.setType(entity.getType());
+        entry.setTenant(entity.getTenant());
+        entry.setName(entity.getName());
+        entry.setDescription(entity.getDescription());
+        entry.setContentType(DataEntry.ContentTypeEnum.fromString(entity.getContentType()));
+        entry.setVersion(entity.getVersion());
+        entry.setDataCompatibilityVersion(entity.getDataCompatibilityVersion());
+        entry.setUploadedAt(toDate(entity.getUploadedAt()));
     }
 
     private Date toDate(OffsetDateTime odt) {

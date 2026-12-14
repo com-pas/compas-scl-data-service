@@ -13,6 +13,7 @@ import org.lfenergy.compas.scl.data.entities.SclFile;
 import org.lfenergy.compas.scl.data.entities.SclFileId;
 import org.lfenergy.compas.scl.data.exception.CompasNoDataFoundException;
 import org.lfenergy.compas.scl.data.exception.CompasSclDataServiceException;
+import org.lfenergy.compas.scl.data.model.Version;
 import org.lfenergy.compas.scl.data.repository.ArchivedResourceRepository;
 import org.lfenergy.compas.scl.data.repository.HistorizedSclFileRepository;
 import org.lfenergy.compas.scl.data.rest.api.archive.ArchivedResourcesSearch;
@@ -51,46 +52,46 @@ class ArchivingServiceTest {
 
     private HistorizedSclFile buildHistorizedSclFile(UUID resourceId, Location location) {
         var sclFileId = new SclFileId();
-        sclFileId.id = resourceId;
-        sclFileId.majorVersion = 1;
-        sclFileId.minorVersion = 0;
-        sclFileId.patchVersion = 0;
+        sclFileId.setId(resourceId);
+        sclFileId.setMajorVersion((short) 1);
+        sclFileId.setMinorVersion((short) 0);
+        sclFileId.setPatchVersion((short) 0);
 
         var sclFile = new SclFile();
-        sclFile.id = sclFileId;
-        sclFile.name = "test-resource.scd";
-        sclFile.type = "SCD";
-        sclFile.createdBy = "alice";
+        sclFile.setId(sclFileId);
+        sclFile.setName("test-resource.scd");
+        sclFile.setType("SCD");
+        sclFile.setCreatedBy("alice");
 
         var hSclFile = new HistorizedSclFile();
-        hSclFile.id = UUID.randomUUID();
-        hSclFile.sclFile = sclFile;
-        hSclFile.location = location;
-        hSclFile.changedAt = OffsetDateTime.now();
+        hSclFile.setId(UUID.randomUUID());
+        hSclFile.setSclFile(sclFile);
+        hSclFile.setLocation(location);
+        hSclFile.setChangedAt(OffsetDateTime.now());
         return hSclFile;
     }
 
     private Location buildLocation() {
         var loc = new Location();
-        loc.id = UUID.randomUUID();
-        loc.key = "LOC-01";
-        loc.name = "Primary Substation";
+        loc.setId(UUID.randomUUID());
+        loc.setKey("LOC-01");
+        loc.setName("Primary Substation");
         return loc;
     }
 
     private org.lfenergy.compas.scl.data.entities.ArchivedResource buildArchivedEntity(UUID resourceId) {
         var e = new org.lfenergy.compas.scl.data.entities.ArchivedResource();
-        e.id = UUID.randomUUID();
-        e.resourceId = resourceId;
-        e.name = "test-resource.scd";
-        e.version = "1.0.0";
-        e.location = "LOC-01";
-        e.locationId = UUID.randomUUID().toString();
-        e.author = "alice";
-        e.type = "SCD";
-        e.contentType = "application/xml";
-        e.modifiedAt = OffsetDateTime.now().minusDays(1);
-        e.archivedAt = OffsetDateTime.now();
+        e.setId(UUID.randomUUID());
+        e.setResourceId(resourceId);
+        e.setName("test-resource.scd");
+        e.setVersion("1.0.0");
+        e.setLocation("LOC-01");
+        e.setLocationId(UUID.randomUUID().toString());
+        e.setAuthor("alice");
+        e.setType("SCD");
+        e.setContentType("application/xml");
+        e.setModifiedAt(OffsetDateTime.now().minusDays(1));
+        e.setArchivedAt(OffsetDateTime.now());
         return e;
     }
 
@@ -133,15 +134,15 @@ class ArchivingServiceTest {
         var captor = ArgumentCaptor.forClass(org.lfenergy.compas.scl.data.entities.ArchivedResource.class);
         verify(archiveRepository).persist(captor.capture());
         var persisted = captor.getValue();
-        assertEquals(id, persisted.resourceId);
-        assertEquals("my-file.scd", persisted.name);
-        assertEquals("1.0.0", persisted.version);
-        assertEquals("alice", persisted.author);
-        assertEquals("bob", persisted.approver);
-        assertEquals("SCD", persisted.type);
-        assertEquals("application/xml", persisted.contentType);
-        assertEquals(location.key, persisted.location);
-        assertEquals(location.id.toString(), persisted.locationId);
+        assertEquals(id, persisted.getResourceId());
+        assertEquals("my-file.scd", persisted.getName());
+        assertEquals("1.0.0", persisted.getVersion());
+        assertEquals("alice", persisted.getAuthor());
+        assertEquals("bob", persisted.getApprover());
+        assertEquals("SCD", persisted.getType());
+        assertEquals("application/xml", persisted.getContentType());
+        assertEquals(location.getKey(), persisted.getLocation());
+        assertEquals(location.getId().toString(), persisted.getLocationId());
     }
 
     @Test
@@ -156,7 +157,7 @@ class ArchivingServiceTest {
 
         var captor = ArgumentCaptor.forClass(org.lfenergy.compas.scl.data.entities.ArchivedResource.class);
         verify(archiveRepository).persist(captor.capture());
-        assertEquals("test-resource.scd", captor.getValue().name);
+        assertEquals("test-resource.scd", captor.getValue().getName());
     }
 
     @Test
@@ -171,7 +172,7 @@ class ArchivingServiceTest {
 
         var captor = ArgumentCaptor.forClass(org.lfenergy.compas.scl.data.entities.ArchivedResource.class);
         verify(archiveRepository).persist(captor.capture());
-        assertEquals("test-resource.scd", captor.getValue().name);
+        assertEquals("test-resource.scd", captor.getValue().getName());
     }
 
     @Test
@@ -245,17 +246,10 @@ class ArchivingServiceTest {
         when(historizedSclFileRepository.findLatestBySclFileId(id))
                 .thenReturn(Optional.of(hSclFile));
         when(archiveRepository.existsByResourceIdAndVersion(id, "1.0.0")).thenReturn(false);
-        when(historizedSclFileRepository.update(anyString(), any(), any(), any(), any()))
-                .thenReturn(1L);
 
         service.archiveSclResource(id, "1.0.0");
 
-        verify(historizedSclFileRepository).update(
-                contains("archived = true"),
-                eq(id),
-                eq((short) 1),
-                eq((short) 0),
-                eq((short) 0));
+        verify(historizedSclFileRepository).markArchived(id, new Version(1, 0, 0));
     }
 
     @Test
@@ -266,18 +260,18 @@ class ArchivingServiceTest {
         when(historizedSclFileRepository.findLatestBySclFileId(id))
                 .thenReturn(Optional.of(hSclFile));
         when(archiveRepository.existsByResourceIdAndVersion(id, "1.0.0")).thenReturn(false);
-        when(historizedSclFileRepository.update(anyString(), any(), any(), any(), any()))
-                .thenReturn(1L);
 
         service.archiveSclResource(id, "1.0.0");
+
+        verify(historizedSclFileRepository).markArchived(id, new Version(1, 0, 0));
 
         var captor = ArgumentCaptor.forClass(org.lfenergy.compas.scl.data.entities.ArchivedResource.class);
         verify(archiveRepository).persist(captor.capture());
         var persisted = captor.getValue();
-        assertEquals(id, persisted.resourceId);
-        assertEquals("1.0.0", persisted.version);
-        assertEquals("alice", persisted.author);
-        assertEquals(location.key, persisted.location);
+        assertEquals(id, persisted.getResourceId());
+        assertEquals("1.0.0", persisted.getVersion());
+        assertEquals("alice", persisted.getAuthor());
+        assertEquals(location.getKey(), persisted.getLocation());
     }
 
     @Test
@@ -287,11 +281,10 @@ class ArchivingServiceTest {
         when(historizedSclFileRepository.findLatestBySclFileId(id))
                 .thenReturn(Optional.of(hSclFile));
         when(archiveRepository.existsByResourceIdAndVersion(id, "1.0.0")).thenReturn(false);
-        when(historizedSclFileRepository.update(anyString(), any(), any(), any(), any()))
-                .thenReturn(1L);
 
         var dto = service.archiveSclResource(id, "1.0.0");
 
+        verify(historizedSclFileRepository).markArchived(id, new Version(1, 0, 0));
         assertNotNull(dto);
         assertEquals(id.toString(), dto.getUuid());
     }
@@ -303,7 +296,7 @@ class ArchivingServiceTest {
         var id = UUID.randomUUID();
         var e1 = buildArchivedEntity(id);
         var e2 = buildArchivedEntity(id);
-        e2.version = "1.1.0";
+        e2.setVersion("1.1.0");
         when(archiveRepository.findAllByResourceId(id)).thenReturn(List.of(e1, e2));
 
         var result = service.retrieveArchivedResourceHistory(id);
@@ -331,9 +324,9 @@ class ArchivingServiceTest {
         var id = UUID.randomUUID();
         var entity = buildArchivedEntity(id);
         var tag = new ResourceTag();
-        tag.key = "env";
-        tag.value = "prod";
-        entity.fields = new ArrayList<>(List.of(tag));
+        tag.setKey("env");
+        tag.setValue("prod");
+        entity.setFields(new ArrayList<>(List.of(tag)));
         when(archiveRepository.findAllByResourceId(id)).thenReturn(List.of(entity));
 
         var result = service.retrieveArchivedResourceHistory(id);
@@ -399,7 +392,7 @@ class ArchivingServiceTest {
     void searchArchivedResources_WhenEntityHasNullTags_ThenDtoFieldsIsEmpty() {
         var resourceId = UUID.randomUUID();
         var entity = buildArchivedEntity(resourceId);
-        entity.fields = null;
+        entity.setFields(null);
         when(archiveRepository.searchByFilters(any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(entity));
 

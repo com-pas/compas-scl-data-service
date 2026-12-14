@@ -16,7 +16,7 @@ class PluginsCustomResourceTest {
     @Test
     void defaultTenant_ShouldBeDefault() {
         var resource = new PluginsCustomResource();
-        assertEquals("default", resource.tenant);
+        assertEquals("default", resource.getTenant());
     }
 
     @Test
@@ -82,16 +82,16 @@ class PluginsCustomResourceTest {
 
     private PluginsCustomResource createResource(UUID id, OffsetDateTime uploadedAt) {
         var resource = new PluginsCustomResource();
-        resource.id = id;
-        resource.type = "nsd";
-        resource.tenant = "default";
-        resource.name = "TestResource";
-        resource.description = "A test resource";
-        resource.contentType = "application/xml";
-        resource.content = "<nsd></nsd>";
-        resource.version = "1.0.0";
-        resource.dataCompatibilityVersion = "1.0.0";
-        resource.uploadedAt = uploadedAt;
+        resource.setId(id);
+        resource.setType("nsd");
+        resource.setTenant("default");
+        resource.setName("TestResource");
+        resource.setDescription("A test resource");
+        resource.setContentType("application/xml");
+        resource.setContent("<nsd></nsd>");
+        resource.setVersion("1.0.0");
+        resource.setDataCompatibilityVersion("1.0.0");
+        resource.setUploadedAt(uploadedAt);
         return resource;
     }
 }

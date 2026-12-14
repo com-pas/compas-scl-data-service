@@ -25,6 +25,7 @@ import static org.lfenergy.compas.scl.data.rest.Constants.*;
 
 @Authenticated
 @RequestScoped
+@Blocking
 @Path("/scl/v1/{" + TYPE_PATH_PARAM + "}")
 public class CompasSclDataResource {
     private static final Logger LOGGER = LogManager.getLogger(CompasSclDataResource.class);
@@ -43,7 +44,6 @@ public class CompasSclDataResource {
     }
 
     @POST
-    @Blocking
     @Consumes(MediaType.APPLICATION_XML)
     @Produces(MediaType.APPLICATION_XML)
     public Uni<CreateResponse> create(@PathParam(TYPE_PATH_PARAM) String type,
@@ -103,7 +103,6 @@ public class CompasSclDataResource {
     }
 
     @PUT
-    @Blocking
     @Path("/{" + ID_PATH_PARAM + "}")
     @Consumes(MediaType.APPLICATION_XML)
     @Produces(MediaType.APPLICATION_XML)
@@ -121,7 +120,6 @@ public class CompasSclDataResource {
     }
 
     @DELETE
-    @Blocking
     @Path("/{" + ID_PATH_PARAM + "}")
     @Produces(MediaType.APPLICATION_XML)
     public Uni<Void> deleteAll(@PathParam(TYPE_PATH_PARAM) String type,
@@ -132,7 +130,6 @@ public class CompasSclDataResource {
     }
 
     @DELETE
-    @Blocking
     @Path("/{" + ID_PATH_PARAM + "}/{" + VERSION_PATH_PARAM + "}")
     @Produces(MediaType.APPLICATION_XML)
     public Uni<Void> deleteVersion(@PathParam(TYPE_PATH_PARAM) String type,

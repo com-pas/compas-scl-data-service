@@ -49,24 +49,24 @@ class HistoryServiceTest {
     private HistorizedSclFile buildEntry(UUID id, String type, String name, String version,
                                           boolean available, boolean isDeleted) {
         var sclFileId = new SclFileId();
-        sclFileId.id = id;
+        sclFileId.setId(id);
         var parts = version.split("\\.");
-        sclFileId.majorVersion = Short.parseShort(parts[0]);
-        sclFileId.minorVersion = Short.parseShort(parts[1]);
-        sclFileId.patchVersion = Short.parseShort(parts[2]);
+        sclFileId.setMajorVersion(Short.parseShort(parts[0]));
+        sclFileId.setMinorVersion(Short.parseShort(parts[1]));
+        sclFileId.setPatchVersion(Short.parseShort(parts[2]));
 
         var sclFile = new SclFile();
-        sclFile.id = sclFileId;
-        sclFile.type = type;
-        sclFile.name = name;
-        sclFile.createdBy = "test-author";
-        sclFile.isDeleted = isDeleted;
+        sclFile.setId(sclFileId);
+        sclFile.setType(type);
+        sclFile.setName(name);
+        sclFile.setCreatedBy("test-author");
+        sclFile.setDeleted(isDeleted);
 
         var entry = new HistorizedSclFile();
-        entry.id = UUID.randomUUID();
-        entry.sclFile = sclFile;
-        entry.available = available;
-        entry.changedAt = OffsetDateTime.now();
+        entry.setId(UUID.randomUUID());
+        entry.setSclFile(sclFile);
+        entry.setAvailable(available);
+        entry.setChangedAt(OffsetDateTime.now());
         return entry;
     }
 
@@ -158,8 +158,8 @@ class HistoryServiceTest {
         var locationId = UUID.randomUUID();
         var entry = buildEntry(id, "SCD", "file", "1.0.0", true, false);
         var location = new Location();
-        location.id = locationId;
-        entry.location = location;
+        location.setId(locationId);
+        entry.setLocation(location);
 
         when(historizedSclFileRepository.findAllBySclFileId(id)).thenReturn(List.of(entry));
 
@@ -172,7 +172,7 @@ class HistoryServiceTest {
     void retrieveDataResourceHistory_WhenEntryHasNoLocation_ThenLocationIsNull() {
         var id = UUID.randomUUID();
         var entry = buildEntry(id, "SCD", "file", "1.0.0", true, false);
-        entry.location = null;
+        entry.setLocation(null);
 
         when(historizedSclFileRepository.findAllBySclFileId(id)).thenReturn(List.of(entry));
 
@@ -185,8 +185,8 @@ class HistoryServiceTest {
     void retrieveDataResourceHistory_WhenEntryHasCommentAndArchivedFlag_ThenTheyAreMapped() {
         var id = UUID.randomUUID();
         var entry = buildEntry(id, "SCD", "file", "1.0.0", true, false);
-        entry.comment = "my comment";
-        entry.archived = true;
+        entry.setComment("my comment");
+        entry.setArchived(true);
 
         when(historizedSclFileRepository.findAllBySclFileId(id)).thenReturn(List.of(entry));
 
@@ -268,8 +268,8 @@ class HistoryServiceTest {
         var locationId = UUID.randomUUID();
         var entry = buildEntry(id, "SCD", "file", "1.0.0", true, false);
         var location = new Location();
-        location.id = locationId;
-        entry.location = location;
+        location.setId(locationId);
+        entry.setLocation(location);
         var search = new DataResourceSearch();
 
         when(historizedSclFileRepository.searchLatest(any(), any(), any(), any(), any(), any()))
@@ -284,7 +284,7 @@ class HistoryServiceTest {
     void searchForResources_WhenEntryHasNoLocation_ThenLocationIsNullInResult() {
         var id = UUID.randomUUID();
         var entry = buildEntry(id, "SCD", "file", "1.0.0", true, false);
-        entry.location = null;
+        entry.setLocation(null);
         var search = new DataResourceSearch();
 
         when(historizedSclFileRepository.searchLatest(any(), any(), any(), any(), any(), any()))
