@@ -14,11 +14,27 @@
 --      comment: taken from the SCL file if "what" is specified in the Header/Hitem element with matching version
 --               otherwise null
 --   changed_at: taken from the SCL file if "when" is specified in the Header/Hitem element with matching version
---               otherwise taken from the SCL file creation_date
+--               and has the expected format, otherwise taken from the SCL file creation_date
 --               use now() if that is also null (should never happen)
 --     archived: default (false)
 --    available: default (true)
 --
+
+-- temporary helper: convert the "when" value to a timestamp, returns null instead of failing on invalid values
+create function backfill_try_cast_hitem_when(value text) returns timestamp with time zone
+    language plpgsql
+as $$
+begin
+    -- check for null or format not matching expected 'yyyy-MM-dd'T'HH:mm:ssXXX', return null in that case
+    if value is null or value !~ '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$' then
+        return null;
+    end if;
+    return value::timestamp with time zone;
+exception
+    when others then
+        return null;
+end;
+$$;
 
 -- get missing versions of files that are not yet in the historized_scl_file table based on the id and version numbers
 with missing_versions as (
@@ -49,9 +65,9 @@ select (
        ),
        f.id, f.major_version, f.minor_version, f.patch_version,
        'application/xml',
-       coalesce(scl.filename, f.name || '.' || f.type || '.xml'),
-       history.comment,
-       coalesce(nullif(btrim(history.changed_at, E' \t\n\r'), '')::timestamp with time zone,
+       left(coalesce(nullif(btrim(scl.filename, E' \t\n\r'), ''), f.name || '.' || f.type || '.xml'), 255),
+       left(history.comment, 255),
+       coalesce(backfill_try_cast_hitem_when(btrim(history.changed_at, E' \t\n\r')),
                 f.creation_date::timestamp with time zone, now())
   from missing_versions f
   -- extract filename from the SCL file if specified
@@ -69,3 +85,5 @@ select (
       columns    comment text path '@what',
               changed_at text path '@when'
   ) history on true;
+
+drop function backfill_try_cast_hitem_when(text);
