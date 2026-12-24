@@ -12,10 +12,26 @@ import java.util.Objects;
 public class ResourceTag {
 
     @Column(name = "tag_key", nullable = false)
-    public String key;
+    private String key;
 
     @Column(name = "tag_value", nullable = false)
-    public String value;
+    private String value;
+
+    public String getKey() {
+        return key;
+    }
+
+    public void setKey(String key) {
+        this.key = key;
+    }
+
+    public String getValue() {
+        return value;
+    }
+
+    public void setValue(String value) {
+        this.value = value;
+    }
 
     @Override
     public boolean equals(Object o) {

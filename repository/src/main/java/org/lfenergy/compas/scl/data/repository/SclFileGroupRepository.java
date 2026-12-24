@@ -3,23 +3,37 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.lfenergy.compas.scl.data.repository;
 
-import io.quarkus.hibernate.panache.managed.blocking.PanacheManagedBlockingRepositoryBase;
-import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
 import org.lfenergy.compas.scl.data.entities.SclFileGroup;
 
 import java.util.List;
-import java.util.UUID;
 
 @ApplicationScoped
-public class SclFileGroupRepository implements PanacheManagedBlockingRepositoryBase<SclFileGroup, UUID> {
+public class SclFileGroupRepository {
 
-    @Override
-    public List<SclFileGroup> listAll() {
-        return listAll(Sort.by("name"));
+    private final EntityManager entityManager;
+
+    @Inject
+    public SclFileGroupRepository(EntityManager entityManager) {
+        this.entityManager = entityManager;
     }
 
+    /**
+     * Returns all SCL file groups.
+     */
+    public List<SclFileGroup> listAll() {
+        return entityManager.createQuery("from SclFileGroup order by name", SclFileGroup.class)
+                .getResultList();
+    }
+
+    /**
+     * Returns true if an SCL file group with the given code exists.
+     */
     public boolean doesCodeExist(String code) {
-        return count("code = ?1", code) > 0;
+        return entityManager.createQuery("select count(g) from SclFileGroup g where code = ?1", Long.class)
+                .setParameter(1, code)
+                .getSingleResult() > 0;
     }
 }

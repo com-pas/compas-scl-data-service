@@ -39,7 +39,7 @@ public class CompasSclDataEventHandler {
         });
     }
 
-    @ConsumeEvent(value = "get-ws")
+    @ConsumeEvent(value = "get-ws", blocking = true)
     public void getWebsocketsEvent(GetEventRequest request) {
         new WebsocketHandler<GetWsResponse>().execute(request.getSession(), () -> {
             var response = new GetWsResponse();
@@ -48,7 +48,7 @@ public class CompasSclDataEventHandler {
         });
     }
 
-    @ConsumeEvent(value = "get-version-ws")
+    @ConsumeEvent(value = "get-version-ws", blocking = true)
     public void getVersionWebsocketsEvent(GetVersionEventRequest request) {
         new WebsocketHandler<GetWsResponse>().execute(request.getSession(), () -> {
             var response = new GetWsResponse();

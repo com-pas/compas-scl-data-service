@@ -55,12 +55,14 @@ The Service class contains some logic regarding versions and private elements.
 - delete: Remove (all versions) of the SCL from the storage. Or if the version is passed that specific version of the
   SCL.
 
-### PostgreSQL
+### Database
 
-There a some PostgreSQL choices made in storing the SCL.
+There a some database choices made in storing the SCL.
 
-- For the PostgreSQL version we use FlyWay to maintain the database schema.
+- For the databases we use FlyWay to maintain the database schema.
+  Migration scripts are available for PostgreSQL and SQLite.
 - All SCL XML Files are stored in a table called `scl_file`.
-- For every new version of an SCL XML File a new record is created.
+- Every SCL XML File has history entries that are stored in `historized_scl_file` to keep track of changes.
+- For every new version of an SCL XML File a new record and history entry is created.
 - The full XML is stored in a text field `scl_data`.
-- We can use the XPath function of PostgreSQL to retrieve extra info from the XML.
+- All required metadata is stored in tables so that no database specified functions (like XPath) are required.

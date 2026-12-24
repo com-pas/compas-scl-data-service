@@ -20,7 +20,7 @@ public class CompasSclDataServiceErrorCode {
     public static final String DUPLICATE_VERSION_ERROR_CODE = "SDS-0010";
     public static final String INVALID_INPUT_ERROR_CODE = "SDS-0011";
 
-    public static final String POSTGRES_SELECT_ERROR_CODE = "SDS-2000";
-    public static final String POSTGRES_INSERT_ERROR_CODE = "SDS-2001";
-    public static final String POSTGRES_DELETE_ERROR_CODE = "SDS-2002";
+    public static final String DATABASE_SELECT_ERROR_CODE = "SDS-2000";
+    public static final String DATABASE_INSERT_ERROR_CODE = "SDS-2001";
+    public static final String DATABASE_DELETE_ERROR_CODE = "SDS-2002";
 }

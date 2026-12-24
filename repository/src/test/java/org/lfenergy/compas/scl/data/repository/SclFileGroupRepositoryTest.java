@@ -4,11 +4,14 @@
 
 package org.lfenergy.compas.scl.data.repository;
 
-import io.quarkus.panache.common.Sort;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.lfenergy.compas.scl.data.entities.SclFileGroup;
+import org.mockito.Answers;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
@@ -19,31 +22,52 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class SclFileGroupRepositoryTest {
+    @Mock
+    private EntityManager entityManager;
+
+    @Mock(answer = Answers.RETURNS_SELF)
+    private TypedQuery<Long> countQuery;
+
+    @Mock
+    private TypedQuery<SclFileGroup> query;
+
     private SclFileGroupRepository repository;
 
     @BeforeEach
     void setUp() {
-        repository = spy(new SclFileGroupRepository() {
-        });
+        repository = new SclFileGroupRepository(entityManager);
     }
 
     @Test
     void codeExists_WhenSclFileGroupExists_ThenReturnsTrue() {
-        doReturn(1L).when(repository).count(anyString(), eq("SCD"));
+        when(entityManager
+                .createQuery("select count(g) from SclFileGroup g where code = ?1", Long.class))
+                .thenReturn(countQuery);
+        when(countQuery.getSingleResult()).thenReturn(1L);
 
         assertTrue(repository.doesCodeExist("SCD"));
+        verify(countQuery).setParameter(1, "SCD");
     }
 
     @Test
     void listAll_WhenCalled_ThenReturnSorted() {
         var group1 = new SclFileGroup();
-        group1.name = "ABC";
+        group1.setName("ABC");
         var group2 = new SclFileGroup();
-        group2.name = "XYZ";
+        group2.setName("XYZ");
 
-        doReturn(List.of(group1, group2)).when(repository).listAll(any(Sort.class));
+        when(entityManager.createQuery("from SclFileGroup order by name", SclFileGroup.class)).thenReturn(query);
+        when(query.getResultList()).thenReturn(List.of(group1, group2));
 
         var result = repository.listAll();
         assertEquals(List.of(group1, group2), result);
+    }
+
+    @Test
+    void codeExists_WhenMissing_ThenReturnsFalse() {
+        when(entityManager.createQuery(anyString(), eq(Long.class))).thenReturn(countQuery);
+        when(countQuery.getSingleResult()).thenReturn(0L);
+
+        assertFalse(repository.doesCodeExist("missing"));
     }
 }
